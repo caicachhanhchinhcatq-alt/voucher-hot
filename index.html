@@ -34,21 +34,29 @@ main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;text-decoration:none;font-weight:700;font-family:inherit;font-size:15px;border:0;border-radius:999px;padding:12px 26px;cursor:pointer;box-shadow:0 6px 16px rgba(179,40,45,.35);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(179,40,45,.4)}
 .btn.sec{background:var(--brown);box-shadow:none}
-.btn.sm{padding:9px 18px;font-size:13px}
+.btn.sm{padding:9px 18px;font-size:13px;min-height:44px}
+.v .b .btn{width:100%}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .sec-title{text-align:center;font-size:18px;font-weight:800;margin:30px 0 16px}
 .steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--mute)}
 .steps span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
 .v{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative}
-.v img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
+.thumb{position:relative;aspect-ratio:4/5;background:var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.badge{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);background:var(--red);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.2px;padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
 .v .b{padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;flex:1}
 .v h3{margin:0;font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .v p{margin:0;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .v .btn{margin-top:auto}
 .empty{text-align:center;color:var(--mute);padding:34px 0}
 .qr{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.qr div{background:#fff;color:#222;border-radius:16px;padding:14px;text-align:center;font-weight:600;font-size:13px;box-shadow:var(--shadow)}
+.qr .qrc{display:block;background:#fff;color:#222;text-decoration:none;border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:13px;box-shadow:var(--shadow);transition:transform .15s}
+.qr .qrc:hover,.qr .qrc:active{transform:scale(1.03)}
+.qr .qrc small{display:block;font-weight:500;color:#7b6a66;font-size:11.5px;margin-top:2px}
 .qr .c{display:flex;justify-content:center;margin-bottom:8px}
 footer{background:var(--brown);color:#e9d9d2;text-align:center;padding:22px 16px;font-size:13px}
 footer a{color:#fff;font-weight:600;margin:0 8px}
@@ -83,7 +91,7 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
   input[type=text],input[type=password],input[type=email],input[type=url],textarea{font-size:16px}
   .row .btn{flex:1 1 140px}
   .qr{gap:12px}
-  .qr div{padding:12px;font-size:12px}
+  .qr .qrc{padding:12px;font-size:12px}
   footer{font-size:12px}
   footer a{display:inline-block;margin:2px 6px}
 }
@@ -119,14 +127,15 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
   </section>
 
   <h2 class="sec-title">Kho voucher <span id="today" style="color:var(--mute);font-weight:600"></span></h2>
+  <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
   <div class="empty hide" id="empty">Đang cập nhật voucher mới. Bấm “Lấy mã ngay” ở trên nhé.</div>
 
-  <h2 class="sec-title">Quét mã QR</h2>
+  <h2 class="sec-title">Quét hoặc chạm vào mã QR</h2>
   <div class="qr">
-    <div><div class="c" id="qr1"></div>Lấy voucher</div>
-    <div><div class="c" id="qr2"></div>Fanpage</div>
-    <div><div class="c" id="qr3"></div>Nhóm săn mã</div>
+    <a class="qrc" id="qa1" target="_blank" rel="noopener sponsored"><div class="c" id="qr1"></div>Lấy voucher<small>Chạm hoặc quét</small></a>
+    <a class="qrc" id="qa2" target="_blank" rel="noopener"><div class="c" id="qr2"></div>Fanpage<small>Chạm hoặc quét</small></a>
+    <a class="qrc" id="qa3" target="_blank" rel="noopener"><div class="c" id="qr3"></div>Nhóm săn mã<small>Chạm hoặc quét</small></a>
   </div>
 </main>
 
@@ -199,8 +208,12 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 
     <div class="card">
       <h2>Thêm voucher từ ảnh</h2>
+      <label for="kw">Từ khóa / chủ đề (tùy chọn)</label>
+      <input type="text" id="kw" list="brandlist" placeholder="Ví dụ: Highlands" maxlength="40">
+      <datalist id="brandlist"></datalist>
+      <p class="hint">Từ khóa giúp Gemini tập trung đúng thương hiệu và hiện thành nhãn trên từng voucher, kèm nút lọc cho người dùng. Để trống thì Gemini tự đoán.</p>
+      <label for="file">Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
       <input type="file" id="file" accept="image/*" multiple>
-      <p class="hint">Chụp màn hình trang voucher, Gemini sẽ tách từng voucher và cắt ảnh riêng.</p>
       <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
     </div>
 
@@ -260,33 +273,50 @@ function applyAff(){
   document.querySelectorAll("[data-aff]").forEach(a=>a.href=aff);
   $("fbgroup").href=$("fbgroup2").href=group;$("fbpage").href=page;
   const k=aff+"|"+page+"|"+group;
+  $("qa1").href=aff;$("qa2").href=page;$("qa3").href=group;
   if(k!==lastQr){lastQr=k;qr("qr1",aff);qr("qr2",page);qr("qr3",group)}
 }
+function thumb(v){
+  const t=document.createElement("div");t.className="thumb";
+  const img=document.createElement("img");img.src=v.img;img.alt=v.title;img.loading="lazy";img.decoding="async";
+  t.appendChild(img);
+  if(v.brand){const b=document.createElement("span");b.className="badge";b.textContent=v.brand;t.appendChild(b)}
+  return t;
+}
+let brandFilter="";
+const brandsOf=()=>[...new Set(vouchers.map(v=>v.brand).filter(Boolean))];
 function renderPublic(){
+  const bs=brandsOf();if(brandFilter&&!bs.includes(brandFilter))brandFilter="";
+  const ch=$("chips");ch.innerHTML="";
+  if(bs.length>1)["",...bs].forEach(b=>{
+    const c=document.createElement("button");c.type="button";c.className="chip"+(b===brandFilter?" on":"");
+    c.textContent=b||"Tất cả";c.onclick=()=>{brandFilter=b;renderPublic()};ch.appendChild(c);
+  });
+  const list=vouchers.filter(v=>!brandFilter||v.brand===brandFilter);
   const g=$("grid");g.innerHTML="";
-  $("empty").classList.toggle("hide",vouchers.length>0);
-  vouchers.forEach(v=>{
+  $("empty").classList.toggle("hide",list.length>0);
+  list.forEach(v=>{
     const c=document.createElement("div");c.className="v";
-    const img=document.createElement("img");img.src=v.img;img.alt=v.title;img.loading="lazy";
     const b=document.createElement("div");b.className="b";
     const h=document.createElement("h3");h.textContent=v.title;
     const p=document.createElement("p");p.textContent=v.note||"";
     const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=aff;
-    b.append(h);if(v.note)b.append(p);b.append(a);c.append(img,b);g.appendChild(c);
+    b.append(h);if(v.note)b.append(p);b.append(a);c.append(thumb(v),b);g.appendChild(c);
   });
 }
 function renderAdmin(){
   $("cnt").textContent=vouchers.length;
+  const bl=$("brandlist");bl.innerHTML="";
+  brandsOf().forEach(b=>{const o=document.createElement("option");o.value=b;bl.appendChild(o)});
   const g=$("agrid");g.innerHTML="";
   vouchers.forEach(v=>{
     const c=document.createElement("div");c.className="v";
-    const img=document.createElement("img");img.src=v.img;img.alt=v.title;
     const b=document.createElement("div");b.className="b";
     const h=document.createElement("h3");h.textContent=v.title;b.append(h);
     const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Xóa";
     x.onclick=async()=>{if(!confirm("Xóa voucher “"+v.title+"”?"))return;
       try{await deleteDoc(doc(db,"vouchers",v.id));toast("Đã xóa voucher")}catch(e){toast("Không xóa được: "+e.message,"err")}};
-    c.append(img,b,x);g.appendChild(c);
+    c.append(thumb(v),b,x);g.appendChild(c);
   });
 }
 function renderAll(){applyAff();renderPublic();renderAdmin()}
@@ -343,7 +373,7 @@ $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("dologin").click()})
 $("logout").onclick=async()=>{await signOut(auth);toast("Đã đăng xuất","info")};
 
 /* admin: settings */
-$("gkey").value=lsGet("gkey","");$("gmodel").value=lsGet("gmodel","gemini-2.5-flash");
+$("gkey").value=lsGet("gkey","");$("gmodel").value=lsGet("gmodel","gemini-2.5-flash");$("kw").value=lsGet("kw","");
 const okOrEmpty=u=>!u||validUrl(u);
 $("save").onclick=async()=>{
   const a=$("aff").value.trim(),p=$("pageurl").value.trim(),g=$("groupurl").value.trim();
@@ -412,18 +442,18 @@ function crop(img,b){
   c.getContext("2d").drawImage(img,x0,y0,w,h,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",0.75);
 }
-const PROMPT="Ảnh chụp trang web voucher đồ uống. Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
+const buildPrompt=kw=>"Ảnh chụp trang web voucher đồ uống."+(kw?" Chủ đề/thương hiệu cần lấy: "+kw+". Chỉ lấy voucher thuộc chủ đề này.":"")+" Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), brand (tên thương hiệu, ví dụ 'Highlands', rỗng nếu không rõ), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
 $("go").onclick=async()=>{
   const key=$("gkey").value.trim()||lsGet("gkey",""),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("file").files;
   if(!key){toast("Nhập Gemini API key trước","err");return}
   if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
-  $("go").disabled=true;let added=0;
+  const kw=$("kw").value.trim();lsSet("kw",kw);$("go").disabled=true;let added=0;
   try{
     for(let n=0;n<files.length;n++){
       toast("Đang phân tích ảnh "+(n+1)+"/"+files.length+"…","info",2200);
       const url=await readFile(files[n]),img=await loadImg(url);
-      const body={contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
-        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},note:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title","box_2d"]}}}};
+      const body={contents:[{parts:[{text:buildPrompt(kw)},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
+        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},brand:{type:"STRING"},note:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title","box_2d"]}}}};
       const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
       const d=await r.json();
       if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
@@ -431,7 +461,7 @@ $("go").onclick=async()=>{
       for(const v of JSON.parse(txt)){
         if(!v.title||!v.box_2d||v.box_2d.length!==4)continue;
         const im=crop(img,v.box_2d);if(!im)continue;
-        await addDoc(collection(db,"vouchers"),{title:String(v.title).slice(0,80),note:String(v.note||"").slice(0,160),img:im,createdAt:serverTimestamp()});added++;
+        await addDoc(collection(db,"vouchers"),{title:String(v.title).slice(0,80),brand:String(kw||v.brand||"").trim().slice(0,40),note:String(v.note||"").slice(0,160),img:im,createdAt:serverTimestamp()});added++;
       }
     }
     toast("Đã thêm "+added+" voucher");$("file").value="";
