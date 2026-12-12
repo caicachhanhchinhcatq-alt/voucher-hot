@@ -104,13 +104,13 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 .toast.out{animation:out .25s ease-in forwards}
 @keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;transform:translateX(40px)}}
-/* tab bar (nổi, kính mờ) */
-.tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:30;display:flex;gap:4px;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+/* tab bar (dính đáy, nền đặc) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.14)}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:18px;color:var(--mute);text-decoration:none;font-size:20px;transition:background .25s,color .25s,transform .15s}
 .tabbar a span{font-size:11.5px;font-weight:700}
 .tabbar a:active{transform:scale(.94)}
 .tabbar a.on{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
-body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 /* shopee */
 .price{color:var(--red);font-weight:800;font-size:15px}
 .v.click{cursor:pointer}
@@ -122,6 +122,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .modal h3{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .modal p{margin:0;font-size:14px;color:var(--mute);white-space:pre-line;overflow-wrap:anywhere}
 .modal .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:22px;cursor:pointer}
+/* thống kê */
+.tw{overflow-x:auto}
+.stats{width:100%;border-collapse:collapse;font-size:13px}
+.stats th,.stats td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.stats th:first-child,.stats td:first-child{text-align:left;white-space:normal}
+.stats th{color:var(--mute);font-weight:700}
+.stats td b{font-weight:800}
 /* hiện đại + chuyển động */
 header{border-radius:0 0 24px 24px}
 .v{border-radius:22px;border:1px solid var(--line);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .45s backwards}
@@ -215,6 +222,12 @@ header{border-radius:0 0 24px 24px}
 
   <div class="hide" id="panel">
     <div class="card">
+      <h2>Thống kê truy cập</h2>
+      <div class="tw"><table class="stats"><thead><tr><th>Chỉ số</th><th>Hôm nay</th><th>7 ngày</th><th>30 ngày</th></tr></thead><tbody id="statbody"></tbody></table></div>
+      <p class="hint">Không tính lượt của admin đang đăng nhập. “Người dùng” là số thiết bị mới trong ngày (cộng dồn qua các ngày nên có thể trùng người).</p>
+    </div>
+
+    <div class="card">
       <h2>Phong cách màu</h2>
       <div class="sw" id="sw"></div>
       <p class="hint">Bấm một màu để xem thử, rồi bấm Lưu để áp dụng cho mọi người.</p>
@@ -296,8 +309,7 @@ header{border-radius:0 0 24px 24px}
 </main>
 
 <footer>
-  <a id="fbpage" target="_blank" rel="noopener">Fanpage</a>·<a id="fbgroup2" target="_blank" rel="noopener">Nhóm săn mã</a>·<a href="#admin">Quản trị</a>
-  <div style="margin-top:8px;opacity:.75">Mỗi chương trình có thời gian và điều kiện áp dụng riêng.</div>
+  <div style="opacity:.75">Mỗi chương trình có thời gian và điều kiện áp dụng riêng.</div>
 </footer>
 
 <nav class="tabbar" aria-label="Chuyển trang">
@@ -310,7 +322,7 @@ header{border-radius:0 0 24px 24px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,verifyBeforeUpdateEmail,reauthenticateWithCredential,EmailAuthProvider,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,deleteDoc,doc,getDoc,setDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,getDoc,setDoc,onSnapshot,query,orderBy,limit,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {FILE_CONFIG} from "./firebase-config.js";
 
 /* ===== ĐIỀN CẤU HÌNH FIREBASE (Project settings > Your apps > Web) ===== */
@@ -352,6 +364,52 @@ THEMES.forEach(t=>{
   const n=document.createElement("span");n.textContent=t.n;b.append(i,n);
   b.onclick=()=>applyTheme(t.id);$("sw").appendChild(b);
 });
+/* thống kê: đếm theo ngày ở Firestore stats/{YYYY-MM-DD}; rules chỉ cho công khai cộng +1 các bộ đếm này */
+const METRICS=[["visits","Lượt truy cập (phiên)"],["uniq","Người dùng mới trong ngày"],["view_voucher","Xem tab Voucher"],["view_shop","Xem tab Shopee"],
+  ["click_hero","Bấm LẤY MÃ NGAY"],["click_voucher","Bấm LẤY MÃ ở voucher"],["click_qr_aff","QR lấy voucher"],["click_qr_page","QR Fanpage"],["click_qr_group","QR Nhóm"],
+  ["click_group","Nút NHÓM FB"],["click_product","Mở chi tiết sản phẩm"],["click_buy","Bấm XEM TRÊN SHOPEE"],["click_install","Bấm Cài app"]];
+const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let tracking=false,unsubStats=null,statDocs=[];
+function track(...keys){
+  if(!ok||!db||user||!keys.length)return;
+  const day=dayKey(),data={day};keys.forEach(k=>data[k]=increment(1));
+  setDoc(doc(db,"stats",day),data,{merge:true}).catch(()=>{});
+}
+function trackView(extra){
+  const keys=extra.slice();
+  if(location.hash!=="#admin")keys.push(location.hash==="#shopee"?"view_shop":"view_voucher");
+  track(...keys);
+}
+function startTrack(){
+  const extra=[];
+  try{if(!sessionStorage.getItem("vh_s")){sessionStorage.setItem("vh_s","1");extra.push("visits")}}catch(e){}
+  try{const d=dayKey();if(localStorage.getItem("vh_d")!==d){localStorage.setItem("vh_d",d);extra.push("uniq")}}catch(e){}
+  addEventListener("hashchange",()=>trackView([]));
+  trackView(extra);
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest)return;
+  const m=[[".hero [data-aff]","click_hero"],["#grid .btn","click_voucher"],["#qa1","click_qr_aff"],["#qa2","click_qr_page"],["#qa3","click_qr_group"],
+    ["#fbgroup","click_group"],["#install","click_install"],["#pdbtn","click_buy"]].find(x=>e.target.closest(x[0]));
+  if(m)track(m[1]);
+});
+function renderStats(){
+  const b=$("statbody");b.innerHTML="";
+  const t=dayKey(),w=dayKey(6);
+  METRICS.forEach(([k,n])=>{
+    const sum=f=>statDocs.filter(f).reduce((a,d)=>a+(d[k]||0),0);
+    const tr=document.createElement("tr"),c0=document.createElement("td");c0.textContent=n;tr.append(c0);
+    [sum(d=>d.day===t),sum(d=>d.day>=w),sum(()=>true)].forEach((v,i)=>{const td=document.createElement("td");
+      if(i===0){const bb=document.createElement("b");bb.textContent=v;td.append(bb)}else td.textContent=v;tr.append(td)});
+    b.append(tr);
+  });
+}
+function watchStats(){
+  if(unsubStats){unsubStats();unsubStats=null}
+  statDocs=[];renderStats();
+  if(!user)return;
+  unsubStats=onSnapshot(query(collection(db,"stats"),orderBy("day","desc"),limit(30)),s=>{statDocs=s.docs.map(d=>d.data());renderStats()},e=>toast("Không tải được thống kê: "+e.message,"err"));
+}
 $("savetheme").onclick=async()=>{
   try{await setDoc(doc(db,"config","main"),{theme:curTheme},{merge:true});toast("Đã lưu phong cách màu")}
   catch(e){toast("Không lưu được: "+e.message,"err")}
@@ -374,7 +432,7 @@ const qr=(id,u)=>{$(id).innerHTML="";try{new QRCode($(id),{text:u,width:128,heig
 let lastQr="";
 function applyAff(){
   document.querySelectorAll("[data-aff]").forEach(a=>a.href=aff);
-  $("fbgroup").href=$("fbgroup2").href=group;$("fbpage").href=page;
+  $("fbgroup").href=group;
   const k=aff+"|"+page+"|"+group;
   $("qa1").href=aff;$("qa2").href=page;$("qa3").href=group;
   if(k!==lastQr){lastQr=k;qr("qr1",aff);qr("qr2",page);qr("qr3",group)}
@@ -423,6 +481,7 @@ function renderAdmin(){
   });
 }
 function openPd(p){
+  track("click_product");
   $("pdimg").src=p.img;$("pdimg").alt=p.title;$("pdtitle").textContent=p.title;
   $("pdprice").textContent=p.price||"";$("pdnote").textContent=p.note||"";$("pdbtn").href=p.link;
   $("pd").classList.remove("hide");
@@ -476,7 +535,7 @@ if(ok){
   },()=>{});
   onSnapshot(query(collection(db,"vouchers"),orderBy("createdAt","desc")),s=>{vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast("Không tải được voucher","err"));
   onSnapshot(query(collection(db,"products"),orderBy("createdAt","desc")),s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));renderShop()},e=>toast("Không tải được sản phẩm","err"));
-  onAuthStateChanged(auth,u=>{user=u;$("curem").textContent=u?u.email:"";route();loadPrivate()});
+  onAuthStateChanged(auth,u=>{user=u;$("curem").textContent=u?u.email:"";route();loadPrivate();watchStats();if(!tracking){tracking=true;startTrack()}});
 }
 route();renderAll();
 
