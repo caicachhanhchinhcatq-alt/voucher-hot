@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Voucher-hot APP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3282d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3282d;--red2:#d63a3f;--dark:#6f1519;--brown:#3b2321;--bg:#fbf6f1;--card:#fff;--text:#2b1d1b;--mute:#7b6a66;--line:#eee2d8;--shadow:0 6px 24px rgba(80,30,20,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#171010;--card:#241817;--text:#f6ebe6;--mute:#b9a49e;--line:#3a2a28;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.hide{display:none!important}
+header{background:linear-gradient(135deg,var(--red),var(--dark));color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+.bar{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;font-size:19px;letter-spacing:.2px;color:#fff;text-decoration:none}
+.pill{border:1.5px solid rgba(255,255,255,.85);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;text-decoration:none;background:transparent;font-family:inherit;cursor:pointer}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+.hero{text-align:center;padding:26px 8px 8px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,34px);font-weight:800;color:var(--dark)}
+@media(prefers-color-scheme:dark){.hero h1{color:#ffb4a8}}
+.hero p{margin:0 auto 18px;max-width:520px;color:var(--mute);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;text-decoration:none;font-weight:700;font-family:inherit;font-size:15px;border:0;border-radius:999px;padding:12px 26px;cursor:pointer;box-shadow:0 6px 16px rgba(179,40,45,.35);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(179,40,45,.4)}
+.btn.sec{background:var(--brown);box-shadow:none}
+.btn.sm{padding:9px 18px;font-size:13px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.sec-title{text-align:center;font-size:18px;font-weight:800;margin:30px 0 16px}
+.steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.steps span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.v{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative}
+.v img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
+.v .b{padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;flex:1}
+.v h3{margin:0;font-size:16px;font-weight:700}
+.v p{margin:0;font-size:12.5px;color:var(--mute)}
+.v .btn{margin-top:auto}
+.empty{text-align:center;color:var(--mute);padding:34px 0}
+.qr{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.qr div{background:#fff;color:#222;border-radius:16px;padding:14px;text-align:center;font-weight:600;font-size:13px;box-shadow:var(--shadow)}
+.qr .c{display:flex;justify-content:center;margin-bottom:8px}
+footer{background:var(--brown);color:#e9d9d2;text-align:center;padding:22px 16px;font-size:13px}
+footer a{color:#fff;font-weight:600;margin:0 8px}
+/* admin */
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input[type=text],input[type=password],input[type=email],input[type=url]{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+input:focus{outline:2px solid var(--red2);outline-offset:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.x{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+/* toast */
+#toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:100;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:min(360px,calc(100vw - 28px))}
+.toast{pointer-events:auto;background:var(--card);color:var(--text);border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);border-left:5px solid #2e9e5b;font-size:14px;font-weight:500;display:flex;gap:10px;align-items:flex-start;animation:in .28s ease-out}
+.toast.err{border-left-color:#d93a3a}
+.toast.info{border-left-color:#3b82f6}
+.toast.out{animation:out .25s ease-in forwards}
+@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(40px)}}
+</style>
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+
+<header>
+  <div class="bar">
+    <a class="pill" id="fbgroup" target="_blank" rel="noopener">NHÓM FB</a>
+    <a class="brand" href="#">🎟️ Voucher-hot</a>
+    <span id="barright" style="min-width:76px;text-align:right"></span>
+  </div>
+</header>
+
+<!-- ============ TRANG NGƯỜI DÙNG ============ -->
+<main id="pub">
+  <section class="hero">
+    <h1>Voucher đồ uống hôm nay</h1>
+    <p>Bấm <b>Lấy mã</b>, chụp màn hình voucher, rồi đưa nhân viên khi order.</p>
+    <a class="btn" data-aff target="_blank" rel="noopener sponsored">🎁 LẤY MÃ NGAY</a>
+    <div class="steps"><span>1 · Bấm Lấy mã</span><span>2 · Chốt deal &amp; chụp màn hình</span><span>3 · Đưa nhân viên</span></div>
+  </section>
+
+  <h2 class="sec-title">Kho voucher <span id="today" style="color:var(--mute);font-weight:600"></span></h2>
+  <div class="grid" id="grid"></div>
+  <div class="empty hide" id="empty">Đang cập nhật voucher mới. Bấm “Lấy mã ngay” ở trên nhé.</div>
+
+  <h2 class="sec-title">Quét mã QR</h2>
+  <div class="qr">
+    <div><div class="c" id="qr1"></div>Lấy voucher</div>
+    <div><div class="c" id="qr2"></div>Fanpage</div>
+    <div><div class="c" id="qr3"></div>Nhóm săn mã</div>
+  </div>
+</main>
+
+<!-- ============ TRANG QUẢN TRỊ (#admin) ============ -->
+<main id="adm" class="hide">
+  <div class="card hide" id="nocfg">
+    <h2>Chưa cấu hình Firebase</h2>
+    <p class="hint">Mở file, điền <code>FIREBASE_CONFIG</code> ở đầu phần script rồi tải lại.</p>
+  </div>
+
+  <div class="card hide" id="login">
+    <h2>Đăng nhập quản trị</h2>
+    <label for="em">Email</label><input type="email" id="em" autocomplete="username">
+    <label for="pw">Mật khẩu</label><input type="password" id="pw" autocomplete="current-password">
+    <div class="row"><button class="btn" id="dologin">Đăng nhập</button></div>
+  </div>
+
+  <div class="hide" id="panel">
+    <div class="card">
+      <h2>Cài đặt</h2>
+      <label for="aff">Link lấy mã (link tiếp thị liên kết)</label>
+      <input type="url" id="aff" placeholder="https://shorten.asia/uedDJ2vm">
+      <label for="gkey">Gemini API key (chỉ lưu trên trình duyệt này)</label>
+      <input type="password" id="gkey" autocomplete="off" placeholder="AIza...">
+      <label for="gmodel">Model Gemini</label>
+      <input type="text" id="gmodel" value="gemini-2.5-flash">
+      <div class="row">
+        <button class="btn" id="save">Lưu cài đặt</button>
+        <button class="btn sec" id="reset">Về link mặc định</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Thêm voucher từ ảnh</h2>
+      <input type="file" id="file" accept="image/*" multiple>
+      <p class="hint">Chụp màn hình trang voucher, Gemini sẽ tách từng voucher và cắt ảnh riêng.</p>
+      <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Voucher đang hiển thị (<span id="cnt">0</span>)</h2>
+      <div class="grid" id="agrid"></div>
+    </div>
+
+    <div class="row" style="justify-content:center"><button class="btn sec sm" id="logout">Đăng xuất</button>
+    <a class="btn sec sm" href="#">Xem trang người dùng</a></div>
+  </div>
+</main>
+
+<footer>
+  <a id="fbpage" target="_blank" rel="noopener">Fanpage</a>·<a id="fbgroup2" target="_blank" rel="noopener">Nhóm săn mã</a>·<a href="#admin">Quản trị</a>
+  <div style="margin-top:8px;opacity:.75">Mỗi chương trình có thời gian và điều kiện áp dụng riêng.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== ĐIỀN CẤU HÌNH FIREBASE (Project settings > Your apps > Web) ===== */
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+/* ====================================================================== */
+
+const DEFAULT_LINK="https://shorten.asia/uedDJ2vm",
+PAGE="https://www.facebook.com/share/19saHeHKnf/?mibextid=wwXIfr",
+GROUP="https://www.facebook.com/share/g/1JDDGEh6gs/?mibextid=wwXIfr";
+const $=i=>document.getElementById(i);
+const ok=!!FIREBASE_CONFIG.apiKey;
+let aff=DEFAULT_LINK,vouchers=[],user=null,db,auth;
+
+/* toast */
+function toast(text,type="ok",ms=3200){
+  const t=document.createElement("div");t.className="toast "+(type==="ok"?"":type);
+  const ic={ok:"✅",err:"⚠️",info:"ℹ️"}[type]||"✅";
+  const s=document.createElement("span");s.textContent=ic;
+  const m=document.createElement("span");m.textContent=text;
+  t.append(s,m);$("toasts").appendChild(t);
+  setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),260)},ms);
+}
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const validUrl=u=>/^https?:\/\//i.test(u);
+
+/* static links */
+$("fbgroup").href=$("fbgroup2").href=GROUP;$("fbpage").href=PAGE;
+$("today").textContent=new Date().toLocaleDateString("vi-VN");
+const qr=(id,u)=>{try{new QRCode($(id),{text:u,width:128,height:128})}catch(e){}};
+qr("qr1",DEFAULT_LINK);qr("qr2",PAGE);qr("qr3",GROUP);
+
+function applyAff(){document.querySelectorAll("[data-aff]").forEach(a=>a.href=aff)}
+function renderPublic(){
+  const g=$("grid");g.innerHTML="";
+  $("empty").classList.toggle("hide",vouchers.length>0);
+  vouchers.forEach(v=>{
+    const c=document.createElement("div");c.className="v";
+    const img=document.createElement("img");img.src=v.img;img.alt=v.title;img.loading="lazy";
+    const b=document.createElement("div");b.className="b";
+    const h=document.createElement("h3");h.textContent=v.title;
+    const p=document.createElement("p");p.textContent=v.note||"";
+    const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=aff;
+    b.append(h);if(v.note)b.append(p);b.append(a);c.append(img,b);g.appendChild(c);
+  });
+}
+function renderAdmin(){
+  $("cnt").textContent=vouchers.length;
+  const g=$("agrid");g.innerHTML="";
+  vouchers.forEach(v=>{
+    const c=document.createElement("div");c.className="v";
+    const img=document.createElement("img");img.src=v.img;img.alt=v.title;
+    const b=document.createElement("div");b.className="b";
+    const h=document.createElement("h3");h.textContent=v.title;b.append(h);
+    const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Xóa";
+    x.onclick=async()=>{if(!confirm("Xóa voucher “"+v.title+"”?"))return;
+      try{await deleteDoc(doc(db,"vouchers",v.id));toast("Đã xóa voucher")}catch(e){toast("Không xóa được: "+e.message,"err")}};
+    c.append(img,b,x);g.appendChild(c);
+  });
+}
+function renderAll(){applyAff();renderPublic();renderAdmin()}
+
+/* router */
+function route(){
+  const isAdm=location.hash==="#admin";
+  $("pub").classList.toggle("hide",isAdm);$("adm").classList.toggle("hide",!isAdm);
+  $("nocfg").classList.toggle("hide",!(isAdm&&!ok));
+  $("login").classList.toggle("hide",!(isAdm&&ok&&!user));
+  $("panel").classList.toggle("hide",!(isAdm&&ok&&user));
+  $("barright").innerHTML="";
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+if(ok){
+  const app=initializeApp(FIREBASE_CONFIG);auth=getAuth(app);db=getFirestore(app);
+  onSnapshot(doc(db,"config","main"),s=>{const a=s.exists()?s.data().aff:"";aff=validUrl(a)?a:DEFAULT_LINK;$("aff").value=validUrl(a)?a:"";applyAff()},()=>{});
+  onSnapshot(query(collection(db,"vouchers"),orderBy("createdAt","desc")),s=>{vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast("Không tải được voucher","err"));
+  onAuthStateChanged(auth,u=>{user=u;route()});
+}
+route();renderAll();
+
+/* admin: login */
+$("dologin").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);$("pw").value="";toast("Đăng nhập thành công")}
+  catch(e){toast("Sai email hoặc mật khẩu","err")}
+};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("dologin").click()});
+$("logout").onclick=async()=>{await signOut(auth);toast("Đã đăng xuất","info")};
+
+/* admin: settings */
+$("gkey").value=lsGet("gkey","");$("gmodel").value=lsGet("gmodel","gemini-2.5-flash");
+$("save").onclick=async()=>{
+  const a=$("aff").value.trim();
+  if(a&&!validUrl(a)){toast("Link phải bắt đầu bằng http:// hoặc https://","err");return}
+  lsSet("gkey",$("gkey").value.trim());lsSet("gmodel",$("gmodel").value.trim()||"gemini-2.5-flash");
+  try{await setDoc(doc(db,"config","main"),{aff:a});toast("Đã lưu cài đặt")}
+  catch(e){toast("Không lưu được: "+e.message,"err")}
+};
+$("reset").onclick=async()=>{
+  try{await setDoc(doc(db,"config","main"),{aff:""});$("aff").value="";toast("Đã về link mặc định","info")}
+  catch(e){toast("Lỗi: "+e.message,"err")}
+};
+
+/* admin: gemini extract */
+const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+const loadImg=s=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s});
+function crop(img,b){
+  const y0=b[0]/1000*img.height,x0=b[1]/1000*img.width,h=(b[2]-b[0])/1000*img.height,w=(b[3]-b[1])/1000*img.width;
+  if(w<20||h<20)return null;
+  const s=Math.min(1,480/w),c=document.createElement("canvas");
+  c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext("2d").drawImage(img,x0,y0,w,h,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.75);
+}
+const PROMPT="Ảnh chụp trang web voucher đồ uống. Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
+$("go").onclick=async()=>{
+  const key=$("gkey").value.trim()||lsGet("gkey",""),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("file").files;
+  if(!key){toast("Nhập Gemini API key trước","err");return}
+  if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
+  $("go").disabled=true;let added=0;
+  try{
+    for(let n=0;n<files.length;n++){
+      toast("Đang phân tích ảnh "+(n+1)+"/"+files.length+"…","info",2200);
+      const url=await readFile(files[n]),img=await loadImg(url);
+      const body={contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
+        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},note:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title","box_2d"]}}}};
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
+      const txt=d.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim();
+      for(const v of JSON.parse(txt)){
+        if(!v.title||!v.box_2d||v.box_2d.length!==4)continue;
+        const im=crop(img,v.box_2d);if(!im)continue;
+        await addDoc(collection(db,"vouchers"),{title:String(v.title).slice(0,80),note:String(v.note||"").slice(0,160),img:im,createdAt:serverTimestamp()});added++;
+      }
+    }
+    toast("Đã thêm "+added+" voucher");$("file").value="";
+  }catch(e){toast("Lỗi: "+e.message,"err",6000)}
+  $("go").disabled=false;
+};
+</script>
+</body>
+</html>
