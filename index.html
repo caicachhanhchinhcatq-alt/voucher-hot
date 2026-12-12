@@ -104,6 +104,12 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 .toast.out{animation:out .25s ease-in forwards}
 @keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;transform:translateX(40px)}}
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(0,0,0,.12);padding-bottom:env(safe-area-inset-bottom,0)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:54px;color:var(--mute);text-decoration:none;font-size:20px;font-weight:600}
+.tabbar a span{font-size:11.5px}
+.tabbar a.on{color:var(--red)}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
 </style>
 </head>
 <body>
@@ -141,14 +147,6 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 
 <!-- ============ TRANG QUẢN TRỊ (#admin) ============ -->
 <main id="adm" class="hide">
-  <div class="card hide" id="nocfg">
-    <h2>Chưa cấu hình Firebase</h2>
-    <p class="hint">Firebase console → Project settings → Your apps → Web app → chép đoạn <code>firebaseConfig</code> dán vào đây.</p>
-    <label for="fbjson0">Cấu hình Firebase</label>
-    <textarea id="fbjson0" rows="6" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }'></textarea>
-    <div class="row"><button class="btn" id="fbsave0">Lưu &amp; tải lại</button></div>
-  </div>
-
   <div class="card hide" id="login">
     <h2>Đăng nhập quản trị</h2>
     <label for="em">Email</label><input type="email" id="em" autocomplete="username">
@@ -174,22 +172,11 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 
     <div class="card">
       <h2>Gemini</h2>
-      <label for="gkey">API key (chỉ lưu trên trình duyệt này)</label>
+      <label for="gkey">API key (lưu trên Firebase, chỉ admin đăng nhập mới đọc được)</label>
       <input type="password" id="gkey" autocomplete="off" placeholder="AIza...">
       <label for="gmodel">Model</label>
       <input type="text" id="gmodel" value="gemini-2.5-flash">
       <div class="row"><button class="btn" id="saveg">Lưu Gemini</button></div>
-    </div>
-
-    <div class="card">
-      <h2>Dữ liệu Firebase</h2>
-      <p class="hint">Project đang dùng: <b id="fbproj"></b>. Đổi ở đây chỉ áp dụng cho trình duyệt này. Muốn đổi cho mọi người thì sửa <code>FIREBASE_CONFIG</code> trong file.</p>
-      <label for="fbjson">Cấu hình Firebase mới</label>
-      <textarea id="fbjson" rows="5" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }'></textarea>
-      <div class="row">
-        <button class="btn" id="fbsave">Lưu &amp; tải lại</button>
-        <button class="btn sec" id="fbreset">Dùng cấu hình trong file</button>
-      </div>
     </div>
 
     <div class="card">
@@ -232,16 +219,20 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
   <div style="margin-top:8px;opacity:.75">Mỗi chương trình có thời gian và điều kiện áp dụng riêng.</div>
 </footer>
 
+<nav class="tabbar" aria-label="Chuyển trang">
+  <a href="#" id="tabpub" class="on">🎟️<span>Voucher</span></a>
+  <a href="#admin" id="tabadm">⚙️<span>Quản trị</span></a>
+</nav>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,verifyBeforeUpdateEmail,reauthenticateWithCredential,EmailAuthProvider,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,getDoc,setDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {FILE_CONFIG} from "./firebase-config.js";
 
 /* ===== ĐIỀN CẤU HÌNH FIREBASE (Project settings > Your apps > Web) ===== */
-let FIREBASE_CONFIG=FILE_CONFIG;
-try{const o=JSON.parse(localStorage.getItem("fbcfg")||"null");if(o&&o.apiKey&&o.projectId)FIREBASE_CONFIG=o}catch(e){}
+const FIREBASE_CONFIG=FILE_CONFIG;
 /* ====================================================================== */
 
 const DEFAULT_LINK="https://shorten.asia/uedDJ2vm",
@@ -261,8 +252,6 @@ function toast(text,type="ok",ms=3200){
   t.append(s,m);$("toasts").appendChild(t);
   setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),260)},ms);
 }
-const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const validUrl=u=>/^https?:\/\//i.test(u);
 
 /* static links */
@@ -325,9 +314,9 @@ function renderAll(){applyAff();renderPublic();renderAdmin()}
 function route(){
   const isAdm=location.hash==="#admin";
   $("pub").classList.toggle("hide",isAdm);$("adm").classList.toggle("hide",!isAdm);
-  $("nocfg").classList.toggle("hide",!(isAdm&&!ok));
   $("login").classList.toggle("hide",!(isAdm&&ok&&!user));
   $("panel").classList.toggle("hide",!(isAdm&&ok&&user));
+  $("tabpub").classList.toggle("on",!isAdm);$("tabadm").classList.toggle("on",isAdm);
   window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);
@@ -341,8 +330,7 @@ if(ok){
     applyAff();
   },()=>{});
   onSnapshot(query(collection(db,"vouchers"),orderBy("createdAt","desc")),s=>{vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast("Không tải được voucher","err"));
-  onAuthStateChanged(auth,u=>{user=u;$("curem").textContent=u?u.email:"";route()});
-  $("fbproj").textContent=FIREBASE_CONFIG.projectId;
+  onAuthStateChanged(auth,u=>{user=u;$("curem").textContent=u?u.email:"";route();loadPrivate()});
 }
 route();renderAll();
 
@@ -373,7 +361,14 @@ $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("dologin").click()})
 $("logout").onclick=async()=>{await signOut(auth);toast("Đã đăng xuất","info")};
 
 /* admin: settings */
-$("gkey").value=lsGet("gkey","");$("gmodel").value=lsGet("gmodel","gemini-2.5-flash");$("kw").value=lsGet("kw","");
+/* Gemini key/model/từ khóa lưu ở Firestore private/gemini (rules: chỉ admin đăng nhập đọc/ghi) */
+const privRef=()=>doc(db,"private","gemini");
+async function loadPrivate(){
+  if(!user){$("gkey").value="";$("gmodel").value="gemini-2.5-flash";$("kw").value="";return}
+  try{const s=await getDoc(privRef());const d=s.exists()?s.data():{};
+    $("gkey").value=d.key||"";$("gmodel").value=d.model||"gemini-2.5-flash";$("kw").value=d.kw||""}
+  catch(e){toast("Không đọc được cài đặt Gemini: "+e.message,"err")}
+}
 const okOrEmpty=u=>!u||validUrl(u);
 $("save").onclick=async()=>{
   const a=$("aff").value.trim(),p=$("pageurl").value.trim(),g=$("groupurl").value.trim();
@@ -386,22 +381,10 @@ $("reset").onclick=async()=>{
     $("aff").value=$("pageurl").value=$("groupurl").value="";toast("Đã về link mặc định","info")}
   catch(e){toast("Lỗi: "+e.message,"err")}
 };
-$("saveg").onclick=()=>{lsSet("gkey",$("gkey").value.trim());lsSet("gmodel",$("gmodel").value.trim()||"gemini-2.5-flash");toast("Đã lưu Gemini")};
-
-/* admin: firebase config */
-function parseCfg(t){
-  const o={};for(const m of t.matchAll(/(\w+)\s*["']?\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];
-  return o.apiKey&&o.projectId?o:null;
-}
-function saveCfg(id){
-  const o=parseCfg($(id).value);
-  if(!o){toast("Không đọc được cấu hình, cần có apiKey và projectId","err");return}
-  try{localStorage.setItem("fbcfg",JSON.stringify(o))}catch(e){toast("Không lưu được trên trình duyệt","err");return}
-  toast("Đã lưu, đang tải lại…","info");setTimeout(()=>location.reload(),900);
-}
-$("fbsave0").onclick=()=>saveCfg("fbjson0");
-$("fbsave").onclick=()=>saveCfg("fbjson");
-$("fbreset").onclick=()=>{try{localStorage.removeItem("fbcfg")}catch(e){}toast("Dùng cấu hình trong file, đang tải lại…","info");setTimeout(()=>location.reload(),900)};
+$("saveg").onclick=async()=>{
+  try{await setDoc(privRef(),{key:$("gkey").value.trim(),model:$("gmodel").value.trim()||"gemini-2.5-flash"},{merge:true});toast("Đã lưu Gemini")}
+  catch(e){toast("Không lưu được: "+e.message,"err")}
+};
 
 /* admin: tài khoản */
 async function reauth(){
@@ -444,10 +427,10 @@ function crop(img,b){
 }
 const buildPrompt=kw=>"Ảnh chụp trang web voucher đồ uống."+(kw?" Chủ đề/thương hiệu cần lấy: "+kw+". Chỉ lấy voucher thuộc chủ đề này.":"")+" Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), brand (tên thương hiệu, ví dụ 'Highlands', rỗng nếu không rõ), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
 $("go").onclick=async()=>{
-  const key=$("gkey").value.trim()||lsGet("gkey",""),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("file").files;
+  const key=$("gkey").value.trim(),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("file").files;
   if(!key){toast("Nhập Gemini API key trước","err");return}
   if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
-  const kw=$("kw").value.trim();lsSet("kw",kw);$("go").disabled=true;let added=0;
+  const kw=$("kw").value.trim();setDoc(privRef(),{kw},{merge:true}).catch(()=>{});$("go").disabled=true;let added=0;
   try{
     for(let n=0;n<files.length;n++){
       toast("Đang phân tích ảnh "+(n+1)+"/"+files.length+"…","info",2200);
