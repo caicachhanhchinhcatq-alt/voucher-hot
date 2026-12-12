@@ -237,9 +237,9 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,verifyBeforeUpdateEmail,reauthenticateWithCredential,EmailAuthProvider,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {FILE_CONFIG} from "./firebase-config.js";
 
 /* ===== ĐIỀN CẤU HÌNH FIREBASE (Project settings > Your apps > Web) ===== */
-const FILE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
 let FIREBASE_CONFIG=FILE_CONFIG;
 try{const o=JSON.parse(localStorage.getItem("fbcfg")||"null");if(o&&o.apiKey&&o.projectId)FIREBASE_CONFIG=o}catch(e){}
 /* ====================================================================== */
