@@ -104,12 +104,52 @@ input:focus{outline:2px solid var(--red2);outline-offset:0}
 .toast.out{animation:out .25s ease-in forwards}
 @keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;transform:translateX(40px)}}
-/* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(0,0,0,.12);padding-bottom:env(safe-area-inset-bottom,0)}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:54px;color:var(--mute);text-decoration:none;font-size:20px;font-weight:600}
-.tabbar a span{font-size:11.5px}
-.tabbar a.on{color:var(--red)}
-body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
+/* tab bar (nổi, kính mờ) */
+.tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:30;display:flex;gap:4px;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:18px;color:var(--mute);text-decoration:none;font-size:20px;transition:background .25s,color .25s,transform .15s}
+.tabbar a span{font-size:11.5px;font-weight:700}
+.tabbar a:active{transform:scale(.94)}
+.tabbar a.on{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* shopee */
+.price{color:var(--red);font-weight:800;font-size:15px}
+.v.click{cursor:pointer}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;overflow:auto;padding:16px}
+.modal .sheet{background:var(--card);border-radius:26px;max-width:480px;width:100%;margin:auto;overflow:hidden;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pimg{padding:26px 22px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--red) 20%,var(--card)),var(--card))}
+.pimg img{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:16px;background:var(--card);box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.modal .info{padding:16px;display:flex;flex-direction:column;gap:8px}
+.modal h3{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.modal p{margin:0;font-size:14px;color:var(--mute);white-space:pre-line;overflow-wrap:anywhere}
+.modal .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:22px;cursor:pointer}
+/* hiện đại + chuyển động */
+header{border-radius:0 0 24px 24px}
+.v{border-radius:22px;border:1px solid var(--line);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .45s backwards}
+.v:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(0,0,0,.18)}
+.v:active{transform:scale(.97)}
+.v .thumb img{transition:transform .4s ease}
+.v:hover .thumb img{transform:scale(1.06)}
+.btn{border-radius:999px}
+.card{border-radius:22px}
+.chip{transition:transform .15s,background .2s}.chip:active{transform:scale(.94)}
+.price{font-size:16px}
+@media(prefers-color-scheme:dark){.price,.tabbar a.on{color:var(--red2)}}
+.modal{animation:fade .25s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal .sheet{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+.pimg img{animation:float 3.4s ease-in-out .5s infinite}
+#pdbtn{animation:glow 2s ease-in-out infinite}
+.modal .x{transition:transform .2s}.modal .x:hover{transform:rotate(90deg) scale(1.1)}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 4px}
+.sw button{border:2px solid transparent;background:var(--bg);border-radius:14px;padding:8px 2px;font:inherit;font-size:11px;font-weight:600;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s}
+.sw button:active{transform:scale(.92)}
+.sw i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.25)}
+.sw button.on{border-color:var(--red)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.85)}}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes glow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--red) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -145,6 +185,25 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
   </div>
 </main>
 
+<!-- ============ TRANG SẢN PHẨM SHOPEE (#shopee) ============ -->
+<main id="shop" class="hide">
+  <h2 class="sec-title">Sản phẩm Shopee gợi ý</h2>
+  <div class="grid" id="sgrid"></div>
+  <div class="empty hide" id="sempty">Đang cập nhật sản phẩm mới.</div>
+  <p class="hint" style="text-align:center">Nút “Xem” dẫn tới link tiếp thị liên kết của Shopee.</p>
+</main>
+
+<div class="modal hide" id="pd" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="x" id="pdclose" type="button" aria-label="Đóng">×</button>
+    <div class="pimg"><img id="pdimg" alt=""></div>
+    <div class="info">
+      <h3 id="pdtitle"></h3><div class="price" id="pdprice"></div><p id="pdnote"></p>
+      <a class="btn" id="pdbtn" target="_blank" rel="noopener sponsored">XEM TRÊN SHOPEE</a>
+    </div>
+  </div>
+</div>
+
 <!-- ============ TRANG QUẢN TRỊ (#admin) ============ -->
 <main id="adm" class="hide">
   <div class="card hide" id="login">
@@ -155,6 +214,13 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
   </div>
 
   <div class="hide" id="panel">
+    <div class="card">
+      <h2>Phong cách màu</h2>
+      <div class="sw" id="sw"></div>
+      <p class="hint">Bấm một màu để xem thử, rồi bấm Lưu để áp dụng cho mọi người.</p>
+      <div class="row"><button class="btn" id="savetheme">Lưu phong cách</button></div>
+    </div>
+
     <div class="card">
       <h2>Liên kết</h2>
       <label for="aff">Link lấy mã (tiếp thị liên kết)</label>
@@ -205,6 +271,21 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
     </div>
 
     <div class="card">
+      <h2>Thêm sản phẩm Shopee từ ảnh</h2>
+      <label for="pfile">Ảnh chụp màn hình sản phẩm (mỗi ảnh một sản phẩm)</label>
+      <input type="file" id="pfile" accept="image/*" multiple>
+      <label for="plinks">Link affiliate (mỗi dòng một link, theo thứ tự ảnh)</label>
+      <textarea id="plinks" rows="4" placeholder="https://s.shopee.vn/..."></textarea>
+      <p class="hint">Gemini đọc tên, giá, thông tin từ ảnh. Thiếu link ở dòng nào thì Gemini thử đọc link hiện trong ảnh; không có thì bỏ qua ảnh đó.</p>
+      <div class="row"><button class="btn" id="pgo">Trích xuất &amp; thêm</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Sản phẩm Shopee đang hiển thị (<span id="pcnt">0</span>)</h2>
+      <div class="grid" id="pagrid"></div>
+    </div>
+
+    <div class="card">
       <h2>Voucher đang hiển thị (<span id="cnt">0</span>)</h2>
       <div class="grid" id="agrid"></div>
     </div>
@@ -221,6 +302,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0))}
 
 <nav class="tabbar" aria-label="Chuyển trang">
   <a href="#" id="tabpub" class="on">🎟️<span>Voucher</span></a>
+  <a href="#shopee" id="tabshop">🛍️<span>Shopee</span></a>
   <a href="#admin" id="tabadm">⚙️<span>Quản trị</span></a>
 </nav>
 
@@ -241,7 +323,39 @@ DEFAULT_GROUP="https://www.facebook.com/share/g/1JDDGEh6gs/?mibextid=wwXIfr";
 let page=DEFAULT_PAGE,group=DEFAULT_GROUP;
 const $=i=>document.getElementById(i);
 const ok=!!FIREBASE_CONFIG.apiKey;
-let aff=DEFAULT_LINK,vouchers=[],user=null,db,auth;
+let aff=DEFAULT_LINK,vouchers=[],products=[],user=null,db,auth;
+
+/* 10 phong cách màu: [--red, --red2, --dark, --brown]; lưu ở Firestore config/main.theme */
+const THEMES=[
+  {id:"red",n:"Đỏ",c:["#b3282d","#d63a3f","#6f1519","#3b2321"]},
+  {id:"orange",n:"Cam",c:["#ee4d2d","#ff7337","#9c2a12","#3a2018"]},
+  {id:"pink",n:"Hồng",c:["#d6336c","#f06595","#8a1f45","#3b1f2b"]},
+  {id:"purple",n:"Tím",c:["#7048e8","#9775fa","#3b2a8a","#241b3f"]},
+  {id:"blue",n:"Xanh dương",c:["#1c7ed6","#4dabf7","#0b4a85","#15293d"]},
+  {id:"teal",n:"Xanh ngọc",c:["#0c8599","#22b8cf","#064e5c","#12302f"]},
+  {id:"green",n:"Xanh lá",c:["#2b8a3e","#51cf66","#175425","#1a2f1d"]},
+  {id:"amber",n:"Vàng nghệ",c:["#e67700","#f59f00","#8a4600","#3a2a12"]},
+  {id:"coffee",n:"Cà phê",c:["#8d5b3b","#b07d56","#4e2f1c","#2e1f16"]},
+  {id:"graphite",n:"Than chì",c:["#495057","#6c757d","#212529","#2b2f33"]}
+];
+let curTheme="red";
+function applyTheme(id){
+  const t=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement.style;
+  ["--red","--red2","--dark","--brown"].forEach((k,i)=>r.setProperty(k,t.c[i]));
+  document.querySelector('meta[name="theme-color"]').content=t.c[0];
+  curTheme=t.id;
+  document.querySelectorAll("#sw button").forEach(b=>b.classList.toggle("on",b.dataset.id===t.id));
+}
+THEMES.forEach(t=>{
+  const b=document.createElement("button");b.type="button";b.dataset.id=t.id;
+  const i=document.createElement("i");i.style.background="linear-gradient(135deg,"+t.c[1]+","+t.c[0]+")";
+  const n=document.createElement("span");n.textContent=t.n;b.append(i,n);
+  b.onclick=()=>applyTheme(t.id);$("sw").appendChild(b);
+});
+$("savetheme").onclick=async()=>{
+  try{await setDoc(doc(db,"config","main"),{theme:curTheme},{merge:true});toast("Đã lưu phong cách màu")}
+  catch(e){toast("Không lưu được: "+e.message,"err")}
+};
 
 /* toast */
 function toast(text,type="ok",ms=3200){
@@ -308,15 +422,45 @@ function renderAdmin(){
     c.append(thumb(v),b,x);g.appendChild(c);
   });
 }
-function renderAll(){applyAff();renderPublic();renderAdmin()}
+function openPd(p){
+  $("pdimg").src=p.img;$("pdimg").alt=p.title;$("pdtitle").textContent=p.title;
+  $("pdprice").textContent=p.price||"";$("pdnote").textContent=p.note||"";$("pdbtn").href=p.link;
+  $("pd").classList.remove("hide");
+}
+const closePd=()=>$("pd").classList.add("hide");
+$("pdclose").onclick=closePd;
+$("pd").addEventListener("click",e=>{if(e.target===$("pd"))closePd()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closePd()});
+function renderShop(){
+  const g=$("sgrid");g.innerHTML="";$("sempty").classList.toggle("hide",products.length>0);
+  products.forEach(p=>{
+    const c=document.createElement("div");c.className="v click";
+    const b=document.createElement("div");b.className="b";
+    const h=document.createElement("h3");h.textContent=p.title;b.append(h);
+    if(p.price){const pr=document.createElement("div");pr.className="price";pr.textContent=p.price;b.append(pr)}
+    c.append(thumb(p),b);c.onclick=()=>openPd(p);g.appendChild(c);
+  });
+  $("pcnt").textContent=products.length;
+  const ag=$("pagrid");ag.innerHTML="";
+  products.forEach(p=>{
+    const c=document.createElement("div");c.className="v";
+    const b=document.createElement("div");b.className="b";
+    const h=document.createElement("h3");h.textContent=p.title;b.append(h);
+    const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Xóa";
+    x.onclick=async()=>{if(!confirm("Xóa sản phẩm “"+p.title+"”?"))return;
+      try{await deleteDoc(doc(db,"products",p.id));toast("Đã xóa sản phẩm")}catch(e){toast("Không xóa được: "+e.message,"err")}};
+    c.append(thumb(p),b,x);ag.appendChild(c);
+  });
+}
+function renderAll(){applyAff();renderPublic();renderAdmin();renderShop()}
 
 /* router */
 function route(){
-  const isAdm=location.hash==="#admin";
-  $("pub").classList.toggle("hide",isAdm);$("adm").classList.toggle("hide",!isAdm);
+  const isAdm=location.hash==="#admin",isShop=location.hash==="#shopee";
+  $("pub").classList.toggle("hide",isAdm||isShop);$("shop").classList.toggle("hide",!isShop);closePd();$("adm").classList.toggle("hide",!isAdm);
   $("login").classList.toggle("hide",!(isAdm&&ok&&!user));
   $("panel").classList.toggle("hide",!(isAdm&&ok&&user));
-  $("tabpub").classList.toggle("on",!isAdm);$("tabadm").classList.toggle("on",isAdm);
+  $("tabpub").classList.toggle("on",!isAdm&&!isShop);$("tabshop").classList.toggle("on",isShop);$("tabadm").classList.toggle("on",isAdm);
   window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);
@@ -327,9 +471,11 @@ if(ok){
     const d=s.exists()?s.data():{};
     aff=validUrl(d.aff)?d.aff:DEFAULT_LINK;page=validUrl(d.page)?d.page:DEFAULT_PAGE;group=validUrl(d.group)?d.group:DEFAULT_GROUP;
     $("aff").value=validUrl(d.aff)?d.aff:"";$("pageurl").value=validUrl(d.page)?d.page:"";$("groupurl").value=validUrl(d.group)?d.group:"";
+    applyTheme(d.theme);
     applyAff();
   },()=>{});
   onSnapshot(query(collection(db,"vouchers"),orderBy("createdAt","desc")),s=>{vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast("Không tải được voucher","err"));
+  onSnapshot(query(collection(db,"products"),orderBy("createdAt","desc")),s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));renderShop()},e=>toast("Không tải được sản phẩm","err"));
   onAuthStateChanged(auth,u=>{user=u;$("curem").textContent=u?u.email:"";route();loadPrivate()});
 }
 route();renderAll();
@@ -417,10 +563,10 @@ $("forgot").onclick=async()=>{
 /* admin: gemini extract */
 const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
 const loadImg=s=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s});
-function crop(img,b){
+function crop(img,b,mw=480){
   const y0=b[0]/1000*img.height,x0=b[1]/1000*img.width,h=(b[2]-b[0])/1000*img.height,w=(b[3]-b[1])/1000*img.width;
   if(w<20||h<20)return null;
-  const s=Math.min(1,480/w),c=document.createElement("canvas");
+  const s=Math.min(1,mw/w),c=document.createElement("canvas");
   c.width=Math.round(w*s);c.height=Math.round(h*s);
   c.getContext("2d").drawImage(img,x0,y0,w,h,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",0.75);
@@ -450,6 +596,36 @@ $("go").onclick=async()=>{
     toast("Đã thêm "+added+" voucher");$("file").value="";
   }catch(e){toast("Lỗi: "+e.message,"err",6000)}
   $("go").disabled=false;
+};
+
+/* admin: sản phẩm Shopee (Gemini đọc ảnh -> tên, giá, thông tin; link do admin dán hoặc đọc từ ảnh) */
+const PROD_PROMPT="Ảnh chụp trang sản phẩm Shopee (một sản phẩm chính). Trả về JSON: title (tên sản phẩm, ngắn gọn), price (giá hiển thị trong ảnh, ví dụ '199.000₫' hoặc khoảng giá), note (thông tin cơ bản như đã bán, đánh giá, ưu đãi, shop, tối đa 250 ký tự, tiếng Việt), link (chỉ khi ảnh hiện rõ một URL shopee/shope.ee/s.shopee.vn thì chép nguyên văn, không thì chuỗi rỗng), box_2d ([ymin,xmin,ymax,xmax] thang 0-1000 của ảnh sản phẩm chính). Tuyệt đối không bịa thông tin không có trong ảnh.";
+$("pgo").onclick=async()=>{
+  const key=$("gkey").value.trim(),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("pfile").files;
+  const links=$("plinks").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!key){toast("Nhập Gemini API key trước","err");return}
+  if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
+  $("pgo").disabled=true;let added=0;
+  for(let n=0;n<files.length;n++){
+    try{
+      toast("Đang phân tích sản phẩm "+(n+1)+"/"+files.length+"…","info",2200);
+      const url=await readFile(files[n]),img=await loadImg(url);
+      const body={contents:[{parts:[{text:PROD_PROMPT},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
+        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},price:{type:"STRING"},note:{type:"STRING"},link:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title"]}}};
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
+      const v=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim());
+      const link=links[n]||String(v.link||"").trim();
+      if(!v.title)throw new Error("không đọc được tên sản phẩm");
+      if(!validUrl(link))throw new Error("thiếu link affiliate hợp lệ (http/https)");
+      const box=Array.isArray(v.box_2d)&&v.box_2d.length===4?v.box_2d:[0,0,1000,1000];
+      const im=crop(img,box,720)||crop(img,[0,0,1000,1000],720);
+      await addDoc(collection(db,"products"),{title:String(v.title).slice(0,120),price:String(v.price||"").slice(0,40),note:String(v.note||"").slice(0,300),link:link.slice(0,500),img:im,createdAt:serverTimestamp()});added++;
+    }catch(e){toast("Ảnh "+(n+1)+": "+e.message,"err",6000)}
+  }
+  if(added){toast("Đã thêm "+added+" sản phẩm");$("pfile").value="";$("plinks").value=""}
+  $("pgo").disabled=false;
 };
 </script>
 </body>
