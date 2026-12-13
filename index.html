@@ -63,6 +63,7 @@ main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
 .qr .c{display:flex;justify-content:center;margin-bottom:8px}
 footer{background:var(--brown);color:#e9d9d2;text-align:center;padding:22px 16px;font-size:13px}
 footer a{color:#fff;font-weight:600;margin:0 8px}
+footer .credit{margin-top:14px;font-size:12px;line-height:1.6;opacity:.9}
 /* admin */
 .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
 .card h2{margin:0 0 12px;font-size:18px}
@@ -130,7 +131,9 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-56px)}
 .ptr.spin span{animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-body{overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain;overscroll-behavior-x:none;touch-action:pan-y}
+html{overscroll-behavior-x:none}
+.chips,.tw{touch-action:pan-x pan-y}
 /* phân hệ voucher + bố cục chữ */
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;margin:0 -16px 6px;padding:4px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -218,10 +221,9 @@ header{border-radius:0 0 24px 24px}
 
 <!-- ============ TRANG SẢN PHẨM SHOPEE (#shopee) ============ -->
 <main id="shop" class="hide">
-  <h2 class="sec-title">Sản phẩm Shopee gợi ý</h2>
+  <h2 class="sec-title">Sản phẩm hot</h2>
   <div class="grid" id="sgrid"></div>
   <div class="empty hide" id="sempty">Đang cập nhật sản phẩm mới.</div>
-  <p class="hint" style="text-align:center">Nút “Xem” dẫn tới link tiếp thị liên kết của Shopee.</p>
 </main>
 
 <div class="modal hide" id="ins" role="dialog" aria-modal="true">
@@ -364,11 +366,12 @@ header{border-radius:0 0 24px 24px}
 
 <footer>
   <div style="opacity:.75">Mỗi chương trình có thời gian và điều kiện áp dụng riêng.</div>
+  <div class="credit"><b>Voucher-hot APP</b><br>Săn sale mỗi ngày - Ver 2.0</div>
 </footer>
 
 <nav class="tabbar" aria-label="Chuyển trang">
   <a href="#" id="tabpub" class="on">🎟️<span>Voucher</span></a>
-  <a href="#shopee" id="tabshop">🛍️<span>Shopee</span></a>
+  <a href="#shopee" id="tabshop">🛍️<span>Sản phẩm hot</span></a>
   <a href="#admin" id="tabadm">⚙️<span>Quản trị</span></a>
 </nav>
 
@@ -419,7 +422,7 @@ THEMES.forEach(t=>{
   b.onclick=()=>applyTheme(t.id);$("sw").appendChild(b);
 });
 /* thống kê: đếm theo ngày ở Firestore stats/{YYYY-MM-DD}; rules chỉ cho công khai cộng +1 các bộ đếm này */
-const METRICS=[["visits","Lượt truy cập (phiên)"],["uniq","Người dùng mới trong ngày"],["view_voucher","Xem tab Voucher"],["view_shop","Xem tab Shopee"],
+const METRICS=[["visits","Lượt truy cập (phiên)"],["uniq","Người dùng mới trong ngày"],["view_voucher","Xem tab Voucher"],["view_shop","Xem tab Sản phẩm hot"],
   ["click_hero","Bấm LẤY MÃ NGAY"],["click_voucher","Bấm LẤY MÃ ở voucher"],["click_qr_aff","QR lấy voucher"],["click_qr_page","QR Fanpage"],["click_qr_group","QR Nhóm"],
   ["click_group","Nút NHÓM FB"],["click_product","Mở chi tiết sản phẩm"],["click_buy","Bấm XEM TRÊN SHOPEE"],["click_install","Bấm Cài app"]];
 const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
