@@ -128,6 +128,21 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .ptr.spin span{animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 body{overscroll-behavior-y:contain}
+/* phân hệ voucher + bố cục chữ */
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.chips{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;margin:0 -16px 6px;padding:4px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start}
+.sect{margin:20px 0 10px}
+.sh{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.sh i{width:5px;height:22px;border-radius:3px;background:linear-gradient(var(--red2),var(--red));flex:none}
+.sh .t{font-size:18px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.sh .n{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.v .b{text-align:left;padding:12px 14px 14px}
+.v h3{font-size:14.5px}
+.hero{padding:20px 8px 4px}
+.sec-title{margin:26px 0 12px}
+.brin{width:100%;margin-top:6px;padding:7px 9px;font:inherit;font-size:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 /* thống kê */
 .tw{overflow-x:auto}
 .stats{width:100%;border-collapse:collapse;font-size:13px}
@@ -187,7 +202,7 @@ header{border-radius:0 0 24px 24px}
 
   <h2 class="sec-title">Kho voucher <span id="today" style="color:var(--mute);font-weight:600"></span></h2>
   <div class="chips" id="chips"></div>
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
   <div class="empty hide" id="empty">Đang cập nhật voucher mới. Bấm “Lấy mã ngay” ở trên nhé.</div>
 
   <h2 class="sec-title">Quét hoặc chạm vào mã QR</h2>
@@ -295,10 +310,10 @@ header{border-radius:0 0 24px 24px}
       <textarea id="vtext" rows="3" placeholder="Mô tả, điều kiện áp dụng, thương hiệu…"></textarea>
       <label for="file">3. Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
       <input type="file" id="file" accept="image/*" multiple>
-      <label for="kw">Từ khóa / chủ đề (tùy chọn)</label>
-      <input type="text" id="kw" list="brandlist" placeholder="Ví dụ: Highlands" maxlength="40">
+      <label for="kw">Phân hệ / thương hiệu (tùy chọn)</label>
+      <input type="text" id="kw" list="brandlist" placeholder="Ví dụ: Highlands Coffee, K Coffee" maxlength="40">
       <datalist id="brandlist"></datalist>
-      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo voucher. Từ khóa giúp tập trung đúng thương hiệu và hiện thành nhãn lọc cho người dùng.</p>
+      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo voucher. Voucher cùng phân hệ được gom thành một mục riêng trên trang, kèm nút lọc. Để trống thì Gemini tự đoán thương hiệu. Có thể đổi phân hệ ngay trong danh sách voucher bên dưới.</p>
       <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
     </div>
 
@@ -458,15 +473,15 @@ function applyAff(){
   $("qa1").href=aff;$("qa2").href=page;$("qa3").href=group;
   if(k!==lastQr){lastQr=k;qr("qr1",aff);qr("qr2",page);qr("qr3",group)}
 }
-function thumb(v){
+function thumb(v,nb){
   const t=document.createElement("div");t.className="thumb";
   const img=document.createElement("img");img.src=v.img;img.alt=v.title;img.loading="lazy";img.decoding="async";
   t.appendChild(img);
-  if(v.brand){const b=document.createElement("span");b.className="badge";b.textContent=v.brand;t.appendChild(b)}
+  if(v.brand&&!nb){const b=document.createElement("span");b.className="badge";b.textContent=v.brand;t.appendChild(b)}
   return t;
 }
 let brandFilter="";
-const brandsOf=()=>[...new Set(vouchers.map(v=>v.brand).filter(Boolean))];
+const brandsOf=()=>[...new Set(vouchers.map(v=>v.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi"));
 function renderPublic(){
   const bs=brandsOf();if(brandFilter&&!bs.includes(brandFilter))brandFilter="";
   const ch=$("chips");ch.innerHTML="";
@@ -477,13 +492,27 @@ function renderPublic(){
   const list=vouchers.filter(v=>!brandFilter||v.brand===brandFilter);
   const g=$("grid");g.innerHTML="";
   $("empty").classList.toggle("hide",list.length>0);
-  list.forEach(v=>{
-    const c=document.createElement("div");c.className="v";
-    const b=document.createElement("div");b.className="b";
-    const h=document.createElement("h3");h.textContent=v.title;
-    const p=document.createElement("p");p.textContent=v.note||"";
-    const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=validUrl(v.link)?v.link:aff;
-    b.append(h);if(v.note)b.append(p);b.append(a);c.append(thumb(v),b);g.appendChild(c);
+  const groups=new Map();
+  list.forEach(v=>{const k=v.brand||"";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)});
+  const names=[...groups.keys()].sort((a,b)=>a===""?1:b===""?-1:a.localeCompare(b,"vi"));
+  names.forEach(k=>{
+    const sec=document.createElement("section");sec.className="sect";
+    if(k||names.length>1){
+      const h=document.createElement("div");h.className="sh";
+      const bar=document.createElement("i"),t=document.createElement("div"),n=document.createElement("span");
+      t.className="t";t.textContent=k||"Khác";n.className="n";n.textContent=groups.get(k).length+" voucher";
+      h.append(bar,t,n);sec.append(h);
+    }
+    const gr=document.createElement("div");gr.className="grid";
+    groups.get(k).forEach(v=>{
+      const c=document.createElement("div");c.className="v";
+      const b=document.createElement("div");b.className="b";
+      const h=document.createElement("h3");h.textContent=v.title;
+      const p=document.createElement("p");p.textContent=v.note||"";
+      const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=validUrl(v.link)?v.link:aff;
+      b.append(h);if(v.note)b.append(p);b.append(a);c.append(thumb(v,true),b);gr.appendChild(c);
+    });
+    sec.append(gr);g.appendChild(sec);
   });
 }
 function renderAdmin(){
@@ -498,6 +527,9 @@ function renderAdmin(){
     const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Xóa";
     x.onclick=async()=>{if(!confirm("Xóa voucher “"+v.title+"”?"))return;
       try{await deleteDoc(doc(db,"vouchers",v.id));toast("Đã xóa voucher")}catch(e){toast("Không xóa được: "+e.message,"err")}};
+    const bi=document.createElement("input");bi.type="text";bi.className="brin";bi.value=v.brand||"";bi.placeholder="Phân hệ (ví dụ: Highlands Coffee)";bi.maxLength=40;bi.setAttribute("list","brandlist");
+    bi.onchange=async()=>{try{await setDoc(doc(db,"vouchers",v.id),{brand:bi.value.trim()},{merge:true});toast("Đã đổi phân hệ")}catch(e){toast("Không lưu được: "+e.message,"err")}};
+    b.append(bi);
     c.append(thumb(v),b,x);g.appendChild(c);
   });
 }
