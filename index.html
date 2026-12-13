@@ -245,9 +245,11 @@ header{border-radius:0 0 24px 24px}
 <main id="adm" class="hide">
   <div class="card hide" id="login">
     <h2>Đăng nhập quản trị</h2>
-    <label for="em">Email</label><input type="email" id="em" autocomplete="username">
-    <label for="pw">Mật khẩu</label><input type="password" id="pw" autocomplete="current-password">
-    <div class="row"><button class="btn" id="dologin">Đăng nhập</button><button class="btn sec" id="forgot">Quên mật khẩu</button></div>
+    <form id="lf" method="post" action="#admin" autocomplete="on">
+    <label for="em">Email</label><input type="email" id="em" name="username" autocomplete="username" required>
+    <label for="pw">Mật khẩu</label><input type="password" id="pw" name="password" autocomplete="current-password" required>
+    <div class="row"><button class="btn" id="dologin" type="submit">Đăng nhập</button><button class="btn sec" id="forgot" type="button">Quên mật khẩu</button></div>
+    </form>
   </div>
 
   <div class="hide" id="panel">
@@ -300,6 +302,15 @@ header{border-radius:0 0 24px 24px}
       <label for="newpw">Mật khẩu mới (từ 6 ký tự)</label>
       <input type="password" id="newpw" autocomplete="new-password">
       <div class="row"><button class="btn" id="chpw">Đổi mật khẩu</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Phân hệ voucher</h2>
+      <label for="psec">Tên phân hệ mới</label>
+      <input type="text" id="psec" placeholder="Ví dụ: Highlands Coffee" maxlength="40">
+      <div class="row"><button class="btn" id="addsec" type="button">Thêm phân hệ</button></div>
+      <div class="chips" id="seclist" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 0"></div>
+      <p class="hint">Không thêm gì thì chỉ có 1 phân hệ. Trang người dùng hiện các phân hệ theo thứ tự đã thêm; mỗi phân hệ gom hết voucher của nó. Bấm × để bỏ phân hệ khỏi danh sách (voucher giữ nguyên).</p>
     </div>
 
     <div class="card">
@@ -371,7 +382,7 @@ DEFAULT_GROUP="https://www.facebook.com/share/g/1JDDGEh6gs/?mibextid=wwXIfr";
 let page=DEFAULT_PAGE,group=DEFAULT_GROUP;
 const $=i=>document.getElementById(i);
 const ok=!!FIREBASE_CONFIG.apiKey;
-let aff=DEFAULT_LINK,vouchers=[],products=[],user=null,db,auth;
+let aff=DEFAULT_LINK,sections=[],vouchers=[],products=[],user=null,db,auth;
 
 /* 10 phong cách màu: [--red, --red2, --dark, --brown]; lưu ở Firestore config/main.theme */
 const THEMES=[
@@ -481,7 +492,8 @@ function thumb(v,nb){
   return t;
 }
 let brandFilter="";
-const brandsOf=()=>[...new Set(vouchers.map(v=>v.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi"));
+const secOrd=a=>[...a].sort((x,y)=>{const i=sections.indexOf(x),j=sections.indexOf(y);return (i<0?1e9:i)-(j<0?1e9:j)||x.localeCompare(y,"vi")});
+const brandsOf=()=>secOrd(new Set(vouchers.map(v=>v.brand).filter(Boolean)));
 function renderPublic(){
   const bs=brandsOf();if(brandFilter&&!bs.includes(brandFilter))brandFilter="";
   const ch=$("chips");ch.innerHTML="";
@@ -494,7 +506,7 @@ function renderPublic(){
   $("empty").classList.toggle("hide",list.length>0);
   const groups=new Map();
   list.forEach(v=>{const k=v.brand||"";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)});
-  const names=[...groups.keys()].sort((a,b)=>a===""?1:b===""?-1:a.localeCompare(b,"vi"));
+  const names=[...secOrd([...groups.keys()].filter(Boolean)),...(groups.has("")?[""]:[])];
   names.forEach(k=>{
     const sec=document.createElement("section");sec.className="sect";
     if(k||names.length>1){
@@ -518,7 +530,11 @@ function renderPublic(){
 function renderAdmin(){
   $("cnt").textContent=vouchers.length;
   const bl=$("brandlist");bl.innerHTML="";
-  brandsOf().forEach(b=>{const o=document.createElement("option");o.value=b;bl.appendChild(o)});
+  [...new Set([...sections,...brandsOf()])].forEach(b=>{const o=document.createElement("option");o.value=b;bl.appendChild(o)});
+  const sl=$("seclist");sl.innerHTML="";
+  sections.forEach(n=>{const c=document.createElement("span");c.className="chip";c.textContent=n+" ";
+    const x=document.createElement("button");x.type="button";x.textContent="×";x.title="Bỏ phân hệ";x.style.cssText="border:0;background:none;font:inherit;font-weight:800;cursor:pointer;color:inherit";
+    x.onclick=()=>saveSections(sections.filter(y=>y!==n));c.appendChild(x);sl.appendChild(c)});
   const g=$("agrid");g.innerHTML="";
   vouchers.forEach(v=>{
     const c=document.createElement("div");c.className="v";
@@ -584,7 +600,8 @@ if(ok){
     aff=validUrl(d.aff)?d.aff:DEFAULT_LINK;page=validUrl(d.page)?d.page:DEFAULT_PAGE;group=validUrl(d.group)?d.group:DEFAULT_GROUP;
     $("aff").value=validUrl(d.aff)?d.aff:"";$("pageurl").value=validUrl(d.page)?d.page:"";$("groupurl").value=validUrl(d.group)?d.group:"";
     applyTheme(d.theme);
-    applyAff();
+    sections=Array.isArray(d.sections)?d.sections.filter(x=>typeof x==="string"&&x).slice(0,30):[];
+    applyAff();renderPublic();renderAdmin();
   },()=>{});
   onSnapshot(query(collection(db,"vouchers"),orderBy("createdAt","desc")),s=>{vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast("Không tải được voucher","err"));
   onSnapshot(query(collection(db,"products"),orderBy("createdAt","desc")),s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));renderShop()},e=>toast("Không tải được sản phẩm","err"));
@@ -621,7 +638,17 @@ $("dologin").onclick=async()=>{
   try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);$("pw").value="";toast("Đăng nhập thành công")}
   catch(e){toast("Sai email hoặc mật khẩu","err")}
 };
-$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("dologin").click()});
+$("lf").addEventListener("submit",e=>e.preventDefault());
+async function saveSections(a){
+  try{await setDoc(doc(db,"config","main"),{sections:a},{merge:true});toast("Đã lưu phân hệ")}
+  catch(e){toast("Không lưu được: "+e.message,"err")}
+}
+$("addsec").onclick=()=>{
+  const n=$("psec").value.trim().slice(0,40);
+  if(!n){toast("Nhập tên phân hệ","err");return}
+  if(sections.includes(n)){toast("Phân hệ đã có","err");return}
+  saveSections([...sections,n]);$("psec").value="";
+};
 $("logout").onclick=async()=>{await signOut(auth);toast("Đã đăng xuất","info")};
 
 /* admin: settings */
