@@ -122,6 +122,12 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .modal h3{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .modal p{margin:0;font-size:14px;color:var(--mute);white-space:pre-line;overflow-wrap:anywhere}
 .modal .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:22px;cursor:pointer}
+.modal ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7;color:var(--mute)}
+/* vuốt để làm mới */
+.ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-56px)}
+.ptr.spin span{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{overscroll-behavior-y:contain}
 /* thống kê */
 .tw{overflow-x:auto}
 .stats{width:100%;border-collapse:collapse;font-size:13px}
@@ -200,6 +206,15 @@ header{border-radius:0 0 24px 24px}
   <p class="hint" style="text-align:center">Nút “Xem” dẫn tới link tiếp thị liên kết của Shopee.</p>
 </main>
 
+<div class="modal hide" id="ins" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="x" id="insclose" type="button" aria-label="Đóng">×</button>
+    <div class="info"><h3>Cài app ra màn hình</h3><ol id="inssteps"></ol><button class="btn" id="insok" type="button">Đã hiểu</button></div>
+  </div>
+</div>
+
+<div class="ptr" id="ptr" aria-hidden="true"><span>↻</span></div>
+
 <div class="modal hide" id="pd" role="dialog" aria-modal="true">
   <div class="sheet">
     <button class="x" id="pdclose" type="button" aria-label="Đóng">×</button>
@@ -274,22 +289,28 @@ header{border-radius:0 0 24px 24px}
 
     <div class="card">
       <h2>Thêm voucher từ ảnh</h2>
+      <label for="vlink">1. Link tiếp thị liên kết (tùy chọn)</label>
+      <textarea id="vlink" rows="2" placeholder="Để trống thì dùng link chung. Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả"></textarea>
+      <label for="vtext">2. Nội dung (tùy chọn)</label>
+      <textarea id="vtext" rows="3" placeholder="Mô tả, điều kiện áp dụng, thương hiệu…"></textarea>
+      <label for="file">3. Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
+      <input type="file" id="file" accept="image/*" multiple>
       <label for="kw">Từ khóa / chủ đề (tùy chọn)</label>
       <input type="text" id="kw" list="brandlist" placeholder="Ví dụ: Highlands" maxlength="40">
       <datalist id="brandlist"></datalist>
-      <p class="hint">Từ khóa giúp Gemini tập trung đúng thương hiệu và hiện thành nhãn trên từng voucher, kèm nút lọc cho người dùng. Để trống thì Gemini tự đoán.</p>
-      <label for="file">Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
-      <input type="file" id="file" accept="image/*" multiple>
+      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo voucher. Từ khóa giúp tập trung đúng thương hiệu và hiện thành nhãn lọc cho người dùng.</p>
       <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
     </div>
 
     <div class="card">
       <h2>Thêm sản phẩm Shopee từ ảnh</h2>
-      <label for="pfile">Ảnh chụp màn hình sản phẩm (mỗi ảnh một sản phẩm)</label>
+      <label for="plink">1. Link tiếp thị liên kết (bắt buộc)</label>
+      <textarea id="plink" rows="2" placeholder="Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả ảnh"></textarea>
+      <label for="ptext">2. Nội dung (tùy chọn)</label>
+      <textarea id="ptext" rows="3" placeholder="Tên, giá, mô tả, ưu đãi… Gemini ưu tiên dùng nội dung này"></textarea>
+      <label for="pfile">3. Ảnh sản phẩm (chọn nhiều ảnh được, mỗi ảnh một sản phẩm)</label>
       <input type="file" id="pfile" accept="image/*" multiple>
-      <label for="plinks">Link affiliate (mỗi dòng một link, theo thứ tự ảnh)</label>
-      <textarea id="plinks" rows="4" placeholder="https://s.shopee.vn/..."></textarea>
-      <p class="hint">Gemini đọc tên, giá, thông tin từ ảnh. Thiếu link ở dòng nào thì Gemini thử đọc link hiện trong ảnh; không có thì bỏ qua ảnh đó.</p>
+      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo thẻ sản phẩm (tên, giá, mô tả, ảnh cắt gọn). Nội dung ở bước 2 dùng chung cho mọi ảnh.</p>
       <div class="row"><button class="btn" id="pgo">Trích xuất &amp; thêm</button></div>
     </div>
 
@@ -461,7 +482,7 @@ function renderPublic(){
     const b=document.createElement("div");b.className="b";
     const h=document.createElement("h3");h.textContent=v.title;
     const p=document.createElement("p");p.textContent=v.note||"";
-    const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=aff;
+    const a=document.createElement("a");a.className="btn sm";a.textContent="LẤY MÃ";a.target="_blank";a.rel="noopener sponsored";a.href=validUrl(v.link)?v.link:aff;
     b.append(h);if(v.note)b.append(p);b.append(a);c.append(thumb(v),b);g.appendChild(c);
   });
 }
@@ -545,17 +566,23 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 }
 let dip=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inApp=/FBAN|FBAV|Zalo|Instagram|Line\//i.test(ua);
+const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Zalo|Instagram|Line\//i.test(ua);
 const showInstall=()=>{if(!standalone)$("install").classList.remove("hide")};
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;showInstall()});
 addEventListener("appinstalled",()=>{$("install").classList.add("hide");dip=null;toast("Đã cài ứng dụng")});
-if((ios||inApp)&&!standalone)showInstall();
+showInstall();
 $("install").onclick=async()=>{
   if(dip){dip.prompt();await dip.userChoice;dip=null;$("install").classList.add("hide");return}
-  if(inApp)toast("Bạn đang mở trong Facebook/Zalo. Bấm menu ⋯ chọn “Mở bằng trình duyệt”, rồi cài app.","info",9000);
-  else if(ios)toast("Bấm nút Chia sẻ (ô vuông có mũi tên), chọn “Thêm vào Màn hình chính”.","info",9000);
-  else toast("Mở menu trình duyệt (⋮), chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.","info",9000);
+  const steps=inApp?["Bấm menu ⋯ ở góc màn hình","Chọn “Mở bằng trình duyệt” (Safari/Chrome)","Trong trình duyệt, bấm lại nút Cài app"]
+    :ios?["Bấm nút Chia sẻ (ô vuông có mũi tên ↑) ở thanh trình duyệt","Kéo xuống, chọn “Thêm vào Màn hình chính”","Bấm “Thêm” ở góc phải trên"]
+    :["Mở menu trình duyệt (⋮)","Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”","Bấm “Cài đặt”"];
+  const ol=$("inssteps");ol.innerHTML="";steps.forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});
+  $("ins").classList.remove("hide");
 };
+
+const closeIns=()=>$("ins").classList.add("hide");
+$("insclose").onclick=$("insok").onclick=closeIns;
+$("ins").addEventListener("click",e=>{if(e.target===$("ins"))closeIns()});
 
 /* admin: login */
 $("dologin").onclick=async()=>{
@@ -630,62 +657,86 @@ function crop(img,b,mw=480){
   c.getContext("2d").drawImage(img,x0,y0,w,h,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",0.75);
 }
-const buildPrompt=kw=>"Ảnh chụp trang web voucher đồ uống."+(kw?" Chủ đề/thương hiệu cần lấy: "+kw+". Chỉ lấy voucher thuộc chủ đề này.":"")+" Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), brand (tên thương hiệu, ví dụ 'Highlands', rỗng nếu không rõ), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
+const linesOf=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+const linkFor=(ls,n)=>ls.length===1?ls[0]:(ls[n]||"");
+const buildPrompt=(kw,txt)=>"Ảnh chụp trang web voucher đồ uống."+(kw?" Chủ đề/thương hiệu cần lấy: "+kw+". Chỉ lấy voucher thuộc chủ đề này.":"")+(txt?" Nội dung do admin cung cấp (ưu tiên dùng khi khớp ảnh): "+txt+".":"")+" Liệt kê MỖI voucher nhìn thấy (mỗi thẻ ưu đãi một mục). Với mỗi voucher trả về: title (tên ưu đãi, ví dụ 'MUA 2 TẶNG 1' hoặc 'GIẢM 30K/135K'), brand (tên thương hiệu, ví dụ 'Highlands', rỗng nếu không rõ), note (điều kiện ngắn nếu có chữ trong ảnh, nếu không thì chuỗi rỗng), box_2d = [ymin,xmin,ymax,xmax] chuẩn hoá 0-1000 bao quanh phần hình ảnh của voucher. Chỉ trả JSON mảng. Không bịa voucher không có trong ảnh.";
 $("go").onclick=async()=>{
   const key=$("gkey").value.trim(),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("file").files;
   if(!key){toast("Nhập Gemini API key trước","err");return}
   if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
-  const kw=$("kw").value.trim();setDoc(privRef(),{kw},{merge:true}).catch(()=>{});$("go").disabled=true;let added=0;
+  const kw=$("kw").value.trim(),vlinks=linesOf("vlink"),vtxt=$("vtext").value.trim();
+  if(vlinks.some(x=>!validUrl(x))){toast("Mỗi link phải bắt đầu bằng http:// hoặc https://","err");return}
+  if(vlinks.length>1&&vlinks.length<files.length){toast("Có "+files.length+" ảnh nhưng chỉ "+vlinks.length+" link: nhập đủ link hoặc chỉ 1 link dùng chung","err");return}
+  setDoc(privRef(),{kw},{merge:true}).catch(()=>{});$("go").disabled=true;let added=0;
   try{
     for(let n=0;n<files.length;n++){
       toast("Đang phân tích ảnh "+(n+1)+"/"+files.length+"…","info",2200);
       const url=await readFile(files[n]),img=await loadImg(url);
-      const body={contents:[{parts:[{text:buildPrompt(kw)},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
+      const body={contents:[{parts:[{text:buildPrompt(kw,vtxt)},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
         generationConfig:{responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},brand:{type:"STRING"},note:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title","box_2d"]}}}};
       const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
       const d=await r.json();
       if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
       const txt=d.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim();
+      const vlink=linkFor(vlinks,n);
       for(const v of JSON.parse(txt)){
         if(!v.title||!v.box_2d||v.box_2d.length!==4)continue;
         const im=crop(img,v.box_2d);if(!im)continue;
-        await addDoc(collection(db,"vouchers"),{title:String(v.title).slice(0,80),brand:String(kw||v.brand||"").trim().slice(0,40),note:String(v.note||"").slice(0,160),img:im,createdAt:serverTimestamp()});added++;
+        await addDoc(collection(db,"vouchers"),{title:String(v.title).slice(0,80),brand:String(kw||v.brand||"").trim().slice(0,40),note:String(v.note||"").slice(0,160),img:im,...(vlink?{link:vlink.slice(0,500)}:{}),createdAt:serverTimestamp()});added++;
       }
     }
-    toast("Đã thêm "+added+" voucher");$("file").value="";
+    toast("Đã thêm "+added+" voucher");$("file").value="";$("vlink").value="";$("vtext").value="";
   }catch(e){toast("Lỗi: "+e.message,"err",6000)}
   $("go").disabled=false;
 };
 
-/* admin: sản phẩm Shopee (Gemini đọc ảnh -> tên, giá, thông tin; link do admin dán hoặc đọc từ ảnh) */
-const PROD_PROMPT="Ảnh chụp trang sản phẩm Shopee (một sản phẩm chính). Trả về JSON: title (tên sản phẩm, ngắn gọn), price (giá hiển thị trong ảnh, ví dụ '199.000₫' hoặc khoảng giá), note (thông tin cơ bản như đã bán, đánh giá, ưu đãi, shop, tối đa 250 ký tự, tiếng Việt), link (chỉ khi ảnh hiện rõ một URL shopee/shope.ee/s.shopee.vn thì chép nguyên văn, không thì chuỗi rỗng), box_2d ([ymin,xmin,ymax,xmax] thang 0-1000 của ảnh sản phẩm chính). Tuyệt đối không bịa thông tin không có trong ảnh.";
+/* admin: sản phẩm Shopee. Gemini dựa trên link (admin dán), nội dung (tùy chọn) và ảnh để cấu hình thẻ sản phẩm */
+const prodPrompt=txt=>"Cấu hình thẻ hiển thị một sản phẩm Shopee dựa trên ảnh sản phẩm"+(txt?" và nội dung do admin cung cấp (ưu tiên nội dung này khi mâu thuẫn): «"+txt+"»":"")+". Trả về JSON: title (tên ngắn gọn, tối đa 80 ký tự), price (giá lấy từ nội dung hoặc ảnh, ví dụ '199.000₫'; rỗng nếu không có), note (mô tả cơ bản hấp dẫn, tối đa 250 ký tự, tiếng Việt), box_2d ([ymin,xmin,ymax,xmax] thang 0-1000 bao quanh ảnh sản phẩm chính). Không bịa thông tin không có trong ảnh hoặc nội dung.";
 $("pgo").onclick=async()=>{
   const key=$("gkey").value.trim(),model=$("gmodel").value.trim()||"gemini-2.5-flash",files=$("pfile").files;
-  const links=$("plinks").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const links=linesOf("plink"),txt=$("ptext").value.trim();
   if(!key){toast("Nhập Gemini API key trước","err");return}
   if(!files.length){toast("Chọn ít nhất 1 ảnh","err");return}
+  if(!links.length||links.some(x=>!validUrl(x))){toast("Nhập link tiếp thị liên kết hợp lệ (http:// hoặc https://), mỗi dòng một link","err");return}
+  if(links.length>1&&links.length<files.length){toast("Có "+files.length+" ảnh nhưng chỉ "+links.length+" link: nhập đủ link hoặc chỉ 1 link dùng chung","err");return}
   $("pgo").disabled=true;let added=0;
   for(let n=0;n<files.length;n++){
     try{
-      toast("Đang phân tích sản phẩm "+(n+1)+"/"+files.length+"…","info",2200);
-      const url=await readFile(files[n]),img=await loadImg(url);
-      const body={contents:[{parts:[{text:PROD_PROMPT},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
-        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},price:{type:"STRING"},note:{type:"STRING"},link:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title"]}}};
+      toast("Đang phân tích sản phẩm "+(n+1)+"/"+files.length+"…","info",2500);
+      const url=await readFile(files[n]),img=await loadImg(url),link=linkFor(links,n);
+      const body={contents:[{parts:[{text:prodPrompt(txt)},{inline_data:{mime_type:files[n].type||"image/jpeg",data:url.split(",")[1]}}]}],
+        generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},price:{type:"STRING"},note:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["title"]}}};
       const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
       const d=await r.json();
       if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
       const v=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim());
-      const link=links[n]||String(v.link||"").trim();
       if(!v.title)throw new Error("không đọc được tên sản phẩm");
-      if(!validUrl(link))throw new Error("thiếu link affiliate hợp lệ (http/https)");
       const box=Array.isArray(v.box_2d)&&v.box_2d.length===4?v.box_2d:[0,0,1000,1000];
       const im=crop(img,box,720)||crop(img,[0,0,1000,1000],720);
       await addDoc(collection(db,"products"),{title:String(v.title).slice(0,120),price:String(v.price||"").slice(0,40),note:String(v.note||"").slice(0,300),link:link.slice(0,500),img:im,createdAt:serverTimestamp()});added++;
     }catch(e){toast("Ảnh "+(n+1)+": "+e.message,"err",6000)}
   }
-  if(added){toast("Đã thêm "+added+" sản phẩm");$("pfile").value="";$("plinks").value=""}
+  if(added){toast("Đã thêm "+added+" sản phẩm");$("pfile").value="";$("plink").value="";$("ptext").value=""}
   $("pgo").disabled=false;
 };
+
+/* vuốt xuống để làm mới (không dùng ở trang Quản trị) */
+(()=>{
+  let x0=0,y0=null,pull=0,busy=false;const el=$("ptr"),TH=70;
+  const set=p=>{el.style.transform="translate(-50%,"+(p-56)+"px)";el.style.opacity=Math.min(1,p/TH);el.firstChild.style.transform="rotate("+p*4+"deg)"};
+  const can=()=>!busy&&location.hash!=="#admin"&&$("pd").classList.contains("hide")&&$("ins").classList.contains("hide")&&window.scrollY<=0;
+  addEventListener("touchstart",e=>{if(can()&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null;pull=0;el.style.transition="opacity .15s"},{passive:true});
+  addEventListener("touchmove",e=>{
+    if(y0===null)return;
+    const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
+    if(dy<=0||Math.abs(dx)>dy){pull=0;set(0);return}
+    pull=Math.min(dy*.5,110);set(pull);if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  addEventListener("touchend",()=>{
+    if(y0===null)return;y0=null;el.style.transition="transform .25s,opacity .25s";
+    if(pull>=TH){busy=true;el.classList.add("spin");set(TH*.8);setTimeout(()=>location.reload(),450)}else set(0);
+  });
+})();
 </script>
 </body>
 </html>
