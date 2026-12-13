@@ -21,6 +21,9 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;overflow-x:hidden;overflow-wrap:break-word;background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
 .hide{display:none!important}
+.atabs{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.atabs button{flex:1;border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:10px 6px;border-radius:10px;cursor:pointer}
+.atabs button.on{background:var(--red);color:#fff}
 header{background:linear-gradient(135deg,var(--red),var(--dark));color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px rgba(0,0,0,.2)}
 .bar{max-width:880px;margin:0 auto;padding:10px 14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .bar>:first-child{justify-self:start}.bar>:last-child{justify-self:end}
@@ -253,12 +256,45 @@ header{border-radius:0 0 24px 24px}
   </div>
 
   <div class="hide" id="panel">
+    <div class="atabs" id="atabs"><button type="button" data-t="post" class="on">Đăng</button><button type="button" data-t="set">Cài đặt</button><button type="button" data-t="stat">Thống kê</button></div>
+    <div id="t-post">
     <div class="card">
-      <h2>Thống kê truy cập</h2>
-      <div class="tw"><table class="stats"><thead><tr><th>Chỉ số</th><th>Hôm nay</th><th>7 ngày</th><th>30 ngày</th></tr></thead><tbody id="statbody"></tbody></table></div>
-      <p class="hint">Không tính lượt của admin đang đăng nhập. “Người dùng” là số thiết bị mới trong ngày (cộng dồn qua các ngày nên có thể trùng người).</p>
+      <h2>Thêm voucher từ ảnh</h2>
+      <label for="vlink">1. Link tiếp thị liên kết (tùy chọn)</label>
+      <textarea id="vlink" rows="2" placeholder="Để trống thì dùng link chung. Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả"></textarea>
+      <label for="vtext">2. Nội dung (tùy chọn)</label>
+      <textarea id="vtext" rows="3" placeholder="Mô tả, điều kiện áp dụng, thương hiệu…"></textarea>
+      <label for="file">3. Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
+      <input type="file" id="file" accept="image/*" multiple>
+      <label for="kw">Phân hệ / thương hiệu (tùy chọn)</label>
+      <select id="kw" class="brin" style="margin:0;padding:11px 12px;font-size:14px"></select>
+      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo voucher. Voucher cùng phân hệ được gom thành một mục riêng trên trang, kèm nút lọc. Chọn "Không phân hệ" thì Gemini tự đoán thương hiệu. Thêm phân hệ ở tab Cài đặt. Có thể đổi phân hệ ngay trong danh sách voucher bên dưới.</p>
+      <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
     </div>
 
+    <div class="card">
+      <h2>Thêm sản phẩm Shopee từ ảnh</h2>
+      <label for="plink">1. Link tiếp thị liên kết (bắt buộc)</label>
+      <textarea id="plink" rows="2" placeholder="Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả ảnh"></textarea>
+      <label for="ptext">2. Nội dung (tùy chọn)</label>
+      <textarea id="ptext" rows="3" placeholder="Tên, giá, mô tả, ưu đãi… Gemini ưu tiên dùng nội dung này"></textarea>
+      <label for="pfile">3. Ảnh sản phẩm (chọn nhiều ảnh được, mỗi ảnh một sản phẩm)</label>
+      <input type="file" id="pfile" accept="image/*" multiple>
+      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo thẻ sản phẩm (tên, giá, mô tả, ảnh cắt gọn). Nội dung ở bước 2 dùng chung cho mọi ảnh.</p>
+      <div class="row"><button class="btn" id="pgo">Trích xuất &amp; thêm</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Sản phẩm Shopee đang hiển thị (<span id="pcnt">0</span>)</h2>
+      <div class="grid" id="pagrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Voucher đang hiển thị (<span id="cnt">0</span>)</h2>
+      <div class="grid" id="agrid"></div>
+    </div>
+    </div>
+    <div id="t-set" class="hide">
     <div class="card">
       <h2>Phong cách màu</h2>
       <div class="sw" id="sw"></div>
@@ -312,42 +348,13 @@ header{border-radius:0 0 24px 24px}
       <div class="chips" id="seclist" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 0"></div>
       <p class="hint">Không thêm gì thì chỉ có 1 phân hệ. Trang người dùng hiện các phân hệ theo thứ tự đã thêm; mỗi phân hệ gom hết voucher của nó. Bấm × để bỏ phân hệ khỏi danh sách (voucher giữ nguyên).</p>
     </div>
-
-    <div class="card">
-      <h2>Thêm voucher từ ảnh</h2>
-      <label for="vlink">1. Link tiếp thị liên kết (tùy chọn)</label>
-      <textarea id="vlink" rows="2" placeholder="Để trống thì dùng link chung. Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả"></textarea>
-      <label for="vtext">2. Nội dung (tùy chọn)</label>
-      <textarea id="vtext" rows="3" placeholder="Mô tả, điều kiện áp dụng, thương hiệu…"></textarea>
-      <label for="file">3. Ảnh chụp màn hình voucher (chọn nhiều ảnh được)</label>
-      <input type="file" id="file" accept="image/*" multiple>
-      <label for="kw">Phân hệ / thương hiệu (tùy chọn)</label>
-      <input type="text" id="kw" list="brandlist" placeholder="Ví dụ: Highlands Coffee, K Coffee" maxlength="40">
-      <datalist id="brandlist"></datalist>
-      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo voucher. Voucher cùng phân hệ được gom thành một mục riêng trên trang, kèm nút lọc. Để trống thì Gemini tự đoán thương hiệu. Có thể đổi phân hệ ngay trong danh sách voucher bên dưới.</p>
-      <div class="row"><button class="btn" id="go">Trích xuất &amp; thêm</button></div>
     </div>
-
+    <div id="t-stat" class="hide">
     <div class="card">
-      <h2>Thêm sản phẩm Shopee từ ảnh</h2>
-      <label for="plink">1. Link tiếp thị liên kết (bắt buộc)</label>
-      <textarea id="plink" rows="2" placeholder="Nhiều ảnh: mỗi dòng một link theo thứ tự ảnh; chỉ 1 link thì dùng cho tất cả ảnh"></textarea>
-      <label for="ptext">2. Nội dung (tùy chọn)</label>
-      <textarea id="ptext" rows="3" placeholder="Tên, giá, mô tả, ưu đãi… Gemini ưu tiên dùng nội dung này"></textarea>
-      <label for="pfile">3. Ảnh sản phẩm (chọn nhiều ảnh được, mỗi ảnh một sản phẩm)</label>
-      <input type="file" id="pfile" accept="image/*" multiple>
-      <p class="hint">Gemini dựa vào link, nội dung và ảnh để tạo thẻ sản phẩm (tên, giá, mô tả, ảnh cắt gọn). Nội dung ở bước 2 dùng chung cho mọi ảnh.</p>
-      <div class="row"><button class="btn" id="pgo">Trích xuất &amp; thêm</button></div>
+      <h2>Thống kê truy cập</h2>
+      <div class="tw"><table class="stats"><thead><tr><th>Chỉ số</th><th>Hôm nay</th><th>7 ngày</th><th>30 ngày</th></tr></thead><tbody id="statbody"></tbody></table></div>
+      <p class="hint">Không tính lượt của admin đang đăng nhập. “Người dùng” là số thiết bị mới trong ngày (cộng dồn qua các ngày nên có thể trùng người).</p>
     </div>
-
-    <div class="card">
-      <h2>Sản phẩm Shopee đang hiển thị (<span id="pcnt">0</span>)</h2>
-      <div class="grid" id="pagrid"></div>
-    </div>
-
-    <div class="card">
-      <h2>Voucher đang hiển thị (<span id="cnt">0</span>)</h2>
-      <div class="grid" id="agrid"></div>
     </div>
 
     <div class="row" style="justify-content:center"><button class="btn sec sm" id="logout">Đăng xuất</button>
@@ -527,10 +534,22 @@ function renderPublic(){
     sec.append(gr);g.appendChild(sec);
   });
 }
+let kwWant="";
+function secSelect(cur){
+  const s=document.createElement("select");s.className="brin";
+  const o0=document.createElement("option");o0.value="";o0.textContent="Không phân hệ";s.appendChild(o0);
+  [...new Set([...sections,...(cur?[cur]:[])])].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});
+  s.value=cur;return s;
+}
+function fillKw(){
+  const k=$("kw"),cur=k.value||kwWant;k.innerHTML="";
+  const o0=document.createElement("option");o0.value="";o0.textContent="Không phân hệ (Gemini tự đoán)";k.appendChild(o0);
+  sections.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;k.appendChild(o)});
+  k.value=sections.includes(cur)?cur:"";
+}
 function renderAdmin(){
   $("cnt").textContent=vouchers.length;
-  const bl=$("brandlist");bl.innerHTML="";
-  [...new Set([...sections,...brandsOf()])].forEach(b=>{const o=document.createElement("option");o.value=b;bl.appendChild(o)});
+  fillKw();
   const sl=$("seclist");sl.innerHTML="";
   sections.forEach(n=>{const c=document.createElement("span");c.className="chip";c.textContent=n+" ";
     const x=document.createElement("button");x.type="button";x.textContent="×";x.title="Bỏ phân hệ";x.style.cssText="border:0;background:none;font:inherit;font-weight:800;cursor:pointer;color:inherit";
@@ -543,7 +562,7 @@ function renderAdmin(){
     const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Xóa";
     x.onclick=async()=>{if(!confirm("Xóa voucher “"+v.title+"”?"))return;
       try{await deleteDoc(doc(db,"vouchers",v.id));toast("Đã xóa voucher")}catch(e){toast("Không xóa được: "+e.message,"err")}};
-    const bi=document.createElement("input");bi.type="text";bi.className="brin";bi.value=v.brand||"";bi.placeholder="Phân hệ (ví dụ: Highlands Coffee)";bi.maxLength=40;bi.setAttribute("list","brandlist");
+    const bi=secSelect(v.brand||"");
     bi.onchange=async()=>{try{await setDoc(doc(db,"vouchers",v.id),{brand:bi.value.trim()},{merge:true});toast("Đã đổi phân hệ")}catch(e){toast("Không lưu được: "+e.message,"err")}};
     b.append(bi);
     c.append(thumb(v),b,x);g.appendChild(c);
@@ -639,6 +658,12 @@ $("dologin").onclick=async()=>{
   catch(e){toast("Sai email hoặc mật khẩu","err")}
 };
 $("lf").addEventListener("submit",e=>e.preventDefault());
+function setTab(t){
+  ["post","set","stat"].forEach(x=>$("t-"+x).classList.toggle("hide",x!==t));
+  document.querySelectorAll("#atabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+}
+$("atabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setTab(b.dataset.t);window.scrollTo(0,0)}});
+$("kw").addEventListener("change",()=>{kwWant=$("kw").value});
 async function saveSections(a){
   try{await setDoc(doc(db,"config","main"),{sections:a},{merge:true});toast("Đã lưu phân hệ")}
   catch(e){toast("Không lưu được: "+e.message,"err")}
@@ -655,9 +680,9 @@ $("logout").onclick=async()=>{await signOut(auth);toast("Đã đăng xuất","in
 /* Gemini key/model/từ khóa lưu ở Firestore private/gemini (rules: chỉ admin đăng nhập đọc/ghi) */
 const privRef=()=>doc(db,"private","gemini");
 async function loadPrivate(){
-  if(!user){$("gkey").value="";$("gmodel").value="gemini-2.5-flash";$("kw").value="";return}
+  if(!user){$("gkey").value="";$("gmodel").value="gemini-2.5-flash";kwWant="";fillKw();return}
   try{const s=await getDoc(privRef());const d=s.exists()?s.data():{};
-    $("gkey").value=d.key||"";$("gmodel").value=d.model||"gemini-2.5-flash";$("kw").value=d.kw||""}
+    $("gkey").value=d.key||"";$("gmodel").value=d.model||"gemini-2.5-flash";kwWant=d.kw||"";fillKw()}
   catch(e){toast("Không đọc được cài đặt Gemini: "+e.message,"err")}
 }
 const okOrEmpty=u=>!u||validUrl(u);
